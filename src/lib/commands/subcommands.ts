@@ -1,35 +1,25 @@
 import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
-import { fail, getSubcommand } from '@/lib/commands/helpers';
+import { fail } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
 
-type SubcommandHandler = (rest: string[]) => CommandResult | Promise<CommandResult>;
+export type SubcommandHandler = (rest: string[]) => CommandResult | Promise<CommandResult>;
 
+/**
+ * Dispatch `<name> <sub> ...rest` to `handlers[sub]`. No arguments, or a help argument,
+ * shows the command's help page.
+ */
 export async function runSubcommands(
 	name: string,
 	args: string[],
 	handlers: Record<string, SubcommandHandler>,
-	options?: {
-		defaultSub?: string;
-		helpOnEmpty?: boolean;
-	},
 ): Promise<CommandResult> {
-	const helpOnEmpty = options?.helpOnEmpty ?? true;
-	const defaultSub = options?.defaultSub ?? 'help';
+	const [first, ...rest] = args;
 
-	if (args.length === 0 && helpOnEmpty) {
+	if (first === undefined || isHelpArg(first)) {
 		return commandHelpResult(name);
 	}
 
-	if (isHelpArg(args[0])) {
-		return commandHelpResult(name);
-	}
-
-	const { sub, rest } = getSubcommand(args, defaultSub);
-
-	if (isHelpArg(sub)) {
-		return commandHelpResult(name);
-	}
-
+	const sub = first.toLowerCase();
 	const handler = handlers[sub];
 
 	if (!handler) {

@@ -1,4 +1,4 @@
-import { accent, color, heading, label, muted, wrapText } from '@/lib/ansi';
+import { accent, color, heading, label, muted, wrapStyled } from '@/lib/ansi';
 
 export const contact = {
 	email: 'info@vonkprogramming.nl',
@@ -12,9 +12,10 @@ export function showContact(): string[] {
 	return [
 		heading('Contact'),
 		'',
-		...wrapText(
+		...wrapStyled(
 			'Open to freelance work in web development, AI, data science, and IoT. Reach out via any of the channels below.',
-		).map((line) => color.white(line)),
+			color.white,
+		),
 		'',
 		`${label('Email:')}          ${accent(contact.email)}`,
 		`${label('GitHub:')}         ${color.blue(contact.github)}`,

@@ -1,8 +1,17 @@
 import { findCommandHelp } from '@/data/command-help';
-import { catalogPath, findCatalogEntry, type CatalogEntry } from '@/lib/commands/catalog';
-import { parseResumeArgs, resumeLengthForUrl, resumeVariantFromToken } from '@/lib/commands/resume';
+import { type CatalogEntry, catalogPath, findCatalogEntry } from '@/lib/commands/catalog';
+import {
+	isResumeLocale,
+	parseResumeArgs,
+	resumeLengthForUrl,
+	resumeVariantFromToken,
+} from '@/lib/commands/resume';
 import { isPageNavToken, normalizePageToken } from '@/lib/paginate';
 
+/** `/resume/short-en` style slugs. */
+const RESUME_SLUG = /^(short|long|compact|extended)-(en|nl)$/;
+
+/** Map a URL (path + optional `?cmd=` query) to the command it represents. */
 export function pathToCommand(pathname: string, search = ''): string | null {
 	const query = search.startsWith('?') ? search.slice(1) : search;
 	const cmdParam = new URLSearchParams(query).get('cmd')?.trim();
@@ -11,25 +20,15 @@ export function pathToCommand(pathname: string, search = ''): string | null {
 		return cmdParam;
 	}
 
-	const path = pathname.replace(/\/+$/, '') || '/';
-	const [section, id, ...rest] = path.split('/').filter(Boolean);
-
-	if (!section) {
-		return null;
-	}
-
-	const entry = findCatalogEntry(section);
+	const [section, id, ...rest] = pathname.split('/').filter(Boolean);
+	const entry = section ? findCatalogEntry(section) : undefined;
 
 	if (!entry) {
 		return null;
 	}
 
 	if (entry.name === 'help') {
-		if (id) {
-			return `help ${decodeURIComponent(id)}`;
-		}
-
-		return 'help';
+		return id ? `help ${decodeURIComponent(id)}` : 'help';
 	}
 
 	if (id === 'help') {
@@ -37,69 +36,39 @@ export function pathToCommand(pathname: string, search = ''): string | null {
 	}
 
 	if (entry.kind === 'page') {
-		return pathToPageCommand(entry, id);
+		return entry.name === 'cookies' && id ? `cookies ${decodeURIComponent(id)}` : entry.name;
 	}
 
 	if (entry.kind === 'collection') {
-		return pathToCollectionCommand(entry, id, rest);
+		return pathToCollectionCommand(entry.name, id, rest);
 	}
 
-	if (entry.name === 'skills') {
-		return pathToSkillsCommand(id, rest);
+	switch (entry.name) {
+		case 'skills':
+			return id ? `skills get ${decodeURIComponent([id, ...rest].join(' '))}` : 'skills list';
+		case 'scripts':
+			return pathToScriptsCommand(id, rest);
+		case 'resume':
+			return pathToResumeCommand(id, rest);
 	}
-
-	if (entry.name === 'scripts') {
-		return pathToScriptsCommand(id, rest);
-	}
-
-	if (entry.name === 'resume') {
-		return pathToResumeCommand(id, rest);
-	}
-
-	return null;
 }
 
-function pathToPageCommand(entry: CatalogEntry, id: string | undefined): string {
-	if (entry.name === 'cookies' && id) {
-		return `cookies ${decodeURIComponent(id)}`;
-	}
-
-	return entry.name;
-}
-
-function pathToCollectionCommand(
-	entry: CatalogEntry,
-	id: string | undefined,
-	rest: string[],
-): string {
+function pathToCollectionCommand(name: string, id: string | undefined, rest: string[]): string {
 	if (!id) {
-		return `${entry.name} list`;
+		return `${name} list`;
 	}
 
 	if (id === 'page' && rest[0]) {
 		const token = isPageNavToken(rest[0]) ? normalizePageToken(rest[0]) : rest[0];
-
-		return `${entry.name} list page ${token}`;
+		return `${name} list page ${token}`;
 	}
 
-	return `${entry.name} get ${decodeURIComponent(id)}`;
+	return `${name} get ${decodeURIComponent(id)}`;
 }
 
-function pathToSkillsCommand(id: string | undefined, rest: string[]): string {
-	if (!id) {
-		return 'skills list';
-	}
-
-	return `skills get ${decodeURIComponent([id, ...rest].join(' '))}`;
-}
-
-function pathToScriptsCommand(id: string | undefined, rest: string[] = []): string {
-	if (id === 'list') {
-		return 'scripts list';
-	}
-
-	if (id === 'repl') {
-		return 'scripts repl';
+function pathToScriptsCommand(id: string | undefined, rest: string[]): string {
+	if (id === 'list' || id === 'repl') {
+		return `scripts ${id}`;
 	}
 
 	if (id === 'run' && rest[0]) {
@@ -118,20 +87,13 @@ function pathToResumeCommand(id: string | undefined, rest: string[]): string {
 		return 'resume get default';
 	}
 
-	const hyphen = /^(short|long|compact|extended)-(en|nl)$/.exec(id);
+	// Either `/resume/short-en` or `/resume/short/en`.
+	const slug = RESUME_SLUG.exec(id);
+	const [lengthToken, locale = ''] = slug ? [slug[1], slug[2]] : [id, rest[0]];
+	const variant = resumeVariantFromToken(lengthToken);
 
-	if (hyphen) {
-		const variant = resumeVariantFromToken(hyphen[1]);
-
-		if (variant) {
-			return `resume get ${resumeLengthForUrl(variant)} ${hyphen[2]}`;
-		}
-	}
-
-	const variant = resumeVariantFromToken(id);
-
-	if (variant && (rest[0] === 'en' || rest[0] === 'nl')) {
-		return `resume get ${resumeLengthForUrl(variant)} ${rest[0]}`;
+	if (variant && isResumeLocale(locale)) {
+		return `resume get ${resumeLengthForUrl(variant)} ${locale}`;
 	}
 
 	return 'resume help';
@@ -140,26 +102,18 @@ function pathToResumeCommand(id: string | undefined, rest: string[]): string {
 /** Build a shareable path for a command when possible. */
 export function commandToPath(command: string): string | null {
 	const [cmd, sub = '', ...rest] = command.trim().split(/\s+/);
-
-	if (!cmd) {
-		return null;
-	}
-
-	const name = cmd.toLowerCase();
-	const action = sub.toLowerCase();
-	const entry = findCatalogEntry(name);
+	const entry = findCatalogEntry(cmd);
 
 	if (!entry) {
 		return null;
 	}
 
-	if (entry.name === 'help') {
-		if (!action) {
-			return '/help';
-		}
+	const action = sub.toLowerCase();
 
-		const topic = findCommandHelp(action);
-		return `/help/${topic?.name ?? encodeURIComponent(action)}`;
+	if (entry.name === 'help') {
+		return action
+			? `/help/${findCommandHelp(action)?.name ?? encodeURIComponent(action)}`
+			: '/help';
 	}
 
 	if (action === 'help') {
@@ -167,38 +121,22 @@ export function commandToPath(command: string): string | null {
 	}
 
 	if (entry.kind === 'page') {
-		return commandToPagePath(entry, action);
+		const path = `/${catalogPath(entry)}`;
+		return entry.name === 'cookies' && action ? `${path}/${encodeURIComponent(action)}` : path;
 	}
 
 	if (entry.kind === 'collection') {
 		return commandToCollectionPath(entry, action, rest);
 	}
 
-	if (entry.name === 'skills') {
-		return commandToSkillsPath(action, rest);
+	switch (entry.name) {
+		case 'skills':
+			return commandToSkillsPath(action, rest);
+		case 'scripts':
+			return commandToScriptsPath(action, rest);
+		case 'resume':
+			return commandToResumePath(action, rest);
 	}
-
-	if (entry.name === 'scripts') {
-		return commandToScriptsPath(action, rest);
-	}
-
-	if (entry.name === 'resume') {
-		return commandToResumePath(action, rest);
-	}
-
-	return null;
-}
-
-function commandToPagePath(entry: CatalogEntry, action: string): string {
-	if (entry.name === 'cookies') {
-		if (action) {
-			return `/cookies/${encodeURIComponent(action)}`;
-		}
-
-		return '/cookies';
-	}
-
-	return `/${catalogPath(entry)}`;
 }
 
 function commandToCollectionPath(
@@ -206,22 +144,18 @@ function commandToCollectionPath(
 	action: string,
 	rest: string[],
 ): string | null {
-	const path = catalogPath(entry);
+	const path = `/${catalogPath(entry)}`;
 
 	if (!action) {
 		return `/help/${entry.name}`;
 	}
 
 	if (action === 'list') {
-		if (rest[0] === 'page' && rest[1]) {
-			return `/${path}/page/${normalizePageToken(rest[1])}`;
-		}
-
-		return `/${path}`;
+		return rest[0] === 'page' && rest[1] ? `${path}/page/${normalizePageToken(rest[1])}` : path;
 	}
 
 	if (action === 'get' && rest[0]) {
-		return `/${path}/${encodeURIComponent(rest.join(' '))}`;
+		return `${path}/${encodeURIComponent(rest.join(' '))}`;
 	}
 
 	return null;
@@ -248,12 +182,8 @@ function commandToScriptsPath(action: string, rest: string[]): string {
 		return '/help/scripts';
 	}
 
-	if (action === 'list') {
-		return '/script/list';
-	}
-
-	if (action === 'repl') {
-		return '/script/repl';
+	if (action === 'list' || action === 'repl') {
+		return `/script/${action}`;
 	}
 
 	if (action === 'run' && rest[0]) {
@@ -263,12 +193,12 @@ function commandToScriptsPath(action: string, rest: string[]): string {
 	return '/script';
 }
 
-function commandToResumePath(sub: string, rest: string[]): string | null {
-	if (!sub || sub === 'help') {
+function commandToResumePath(action: string, rest: string[]): string | null {
+	if (!action) {
 		return '/resume';
 	}
 
-	if (sub !== 'get') {
+	if (action !== 'get') {
 		return null;
 	}
 
@@ -279,8 +209,7 @@ function commandToResumePath(sub: string, rest: string[]): string | null {
 	}
 
 	if (parsed.kind === 'variant') {
-		const length = resumeLengthForUrl(parsed.variant);
-		return `/resume/${length}-${parsed.locale}`;
+		return `/resume/${resumeLengthForUrl(parsed.variant)}-${parsed.locale}`;
 	}
 
 	return null;

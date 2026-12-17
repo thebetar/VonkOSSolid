@@ -1,24 +1,25 @@
-import { accent, color, heading, label, muted, wrapIndented, wrapText } from '@/lib/ansi';
+import { accent, color, heading, label, muted, strong, wrapIndented, wrapStyled } from '@/lib/ansi';
 
 export type ResumeLocale = 'en' | 'nl';
 export type ResumeVariant = 'compact' | 'extended';
 
-export interface ResumeExperienceItem {
+interface ResumeExperienceItem {
 	name: string;
 	startDate: string;
 	endDate: string;
 	description: string;
 	extendedDescription: string;
+	/** Only listed in the extended resume. */
 	extendedOnly?: boolean;
 }
 
-export interface ResumeLocaleContent {
+interface ResumeLocaleContent {
 	summary: string;
 	extendedSummary: string;
 	experience: ResumeExperienceItem[];
 }
 
-export const resumeContent: Record<ResumeLocale, ResumeLocaleContent> = {
+const resumeContent: Record<ResumeLocale, ResumeLocaleContent> = {
 	en: {
 		summary:
 			'Full-stack engineer with nearly a decade of experience across diverse domains, from government and large enterprises to smaller organisations. Strong in JavaScript/TypeScript, Node.js, Python and PHP with Angular, React, Vue, Laravel, Django and NestJS. Also experienced with AWS, Azure, CI/CD and data engineering. I value code quality and have extensive experience with unit testing using Jest, Pytest and Vitest, as well as Cypress. Outside of work I deepen my knowledge of IT topics and write technical blogs.',
@@ -230,88 +231,46 @@ function resumeHeader(
 	locale: ResumeLocale,
 	downloading: boolean,
 ): string[] {
-	const pdf = getResumePdfPath(variant, locale);
-
-	const lines: string[] = [
+	return [
 		heading(`Resume · ${variant} · ${locale.toUpperCase()}`),
 		'',
 		`${label('Name:')} ${color.brightWhite('Lars Vonk')}`,
 		`${label('Role:')} ${accent('Full-Stack Engineer')}`,
-		`${label('PDF:')}  ${color.blue(pdf)}`,
+		`${label('PDF:')}  ${color.blue(getResumePdfPath(variant, locale))}`,
+		muted(downloading ? 'Download started…' : 'Hint: add --download or -d to save the PDF'),
 	];
-
-	if (downloading) {
-		lines.push(muted('Download started…'));
-	} else {
-		lines.push(muted('Hint: add --download or -d to save the PDF'));
-	}
-
-	return lines;
 }
 
-function renderCompact(locale: ResumeLocale, downloading: boolean): string[] {
-	const content = resumeContent[locale];
-	const lines: string[] = [
-		...resumeHeader('compact', locale, downloading),
+function renderExperienceItem(entry: ResumeExperienceItem, extended: boolean): string[] {
+	const body = extended ? entry.extendedDescription || entry.description : entry.description;
+
+	return [
+		`${strong(entry.name)}  ${color.dim(`${entry.startDate} — ${entry.endDate}`)}`,
+		...wrapIndented(body, color.white),
 		'',
-		color.brightCyan('Summary'),
-		...wrapText(content.summary).map((line) => color.white(line)),
-		'',
-		color.brightCyan('Experience'),
 	];
-
-	for (const entry of content.experience) {
-		if (entry.extendedOnly) {
-			continue;
-		}
-
-		lines.push(
-			`${color.bold(color.brightWhite(entry.name))}  ${color.dim(`${entry.startDate} — ${entry.endDate}`)}`,
-		);
-		lines.push(...wrapIndented(entry.description).map((line) => `  ${color.white(line)}`));
-		lines.push('');
-	}
-
-	return lines;
 }
 
-function renderExtended(locale: ResumeLocale, downloading: boolean): string[] {
-	const content = resumeContent[locale];
-	const lines: string[] = [
-		...resumeHeader('extended', locale, downloading),
-		'',
-		color.brightCyan('Summary'),
-		...wrapText(content.extendedSummary).map((line) => color.white(line)),
-		'',
-		color.brightCyan('Experience'),
-	];
-
-	for (const entry of content.experience) {
-		lines.push(
-			`${color.bold(color.brightWhite(entry.name))}  ${color.dim(`${entry.startDate} — ${entry.endDate}`)}`,
-		);
-
-		let body = entry.description;
-
-		if (entry.extendedDescription) {
-			body = entry.extendedDescription;
-		}
-
-		lines.push(...wrapIndented(body).map((line) => `  ${color.white(line)}`));
-		lines.push('');
-	}
-
-	return lines;
-}
-
+/** Resume as terminal lines; the compact variant skips extended-only roles. */
 export function renderResume(
 	variant: ResumeVariant,
 	locale: ResumeLocale,
-	downloading = false,
+	downloading: boolean,
 ): string[] {
-	if (variant === 'compact') {
-		return renderCompact(locale, downloading);
-	}
+	const content = resumeContent[locale];
+	const extended = variant === 'extended';
+	const summary = extended ? content.extendedSummary : content.summary;
+	const experience = extended
+		? content.experience
+		: content.experience.filter((entry) => !entry.extendedOnly);
 
-	return renderExtended(locale, downloading);
+	return [
+		...resumeHeader(variant, locale, downloading),
+		'',
+		color.brightCyan('Summary'),
+		...wrapStyled(summary, color.white),
+		'',
+		color.brightCyan('Experience'),
+		...experience.flatMap((entry) => renderExperienceItem(entry, extended)),
+	];
 }

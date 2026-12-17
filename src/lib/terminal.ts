@@ -1,9 +1,11 @@
-import { Terminal as XtermTerminal, type IDecoration } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { ImageAddon } from '@xterm/addon-image';
+import { type IDecoration, type IDisposable, Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 
-import { runCommand, type CommandResult } from '@/lib/commands';
+import { getPrompt, getScriptsPrompt, getWelcomeText, os } from '@/data/os';
+import { color, heading, muted, setWrapWidth } from '@/lib/ansi';
+import { type CommandResult, runCommand, type ScrollTarget } from '@/lib/commands';
 import { evalScriptsLine, exitScriptsRepl, isScriptsReplActive } from '@/lib/commands/scripts';
 import {
 	applyCookieChoice,
@@ -12,17 +14,13 @@ import {
 	getCookieChoice,
 	parseCookieAnswer,
 } from '@/lib/consent';
-import { commandToPath, pathToCommand } from '@/lib/routes';
-import { color, muted, setWrapWidth } from '@/lib/ansi';
 import {
 	createLineInput,
 	handleLineInputKey,
-	readLineInput,
-	resetLineInput,
 	type LineInputState,
+	resetLineInput,
 } from '@/lib/line-input';
-import { getPrompt, getScriptsPrompt, getWelcomeText, os } from '@/data/os';
-import { attachTouchScroll } from '@/lib/touch-scroll';
+import { commandToPath, pathToCommand } from '@/lib/routes';
 import {
 	buildInlineImageSequence,
 	imageDisplaySize,
@@ -31,11 +29,30 @@ import {
 	imageUrlToPngBase64,
 	isImageLine,
 	isMobileLayout,
+	type TerminalViewport,
 } from '@/lib/terminal-image';
+import { attachTouchScroll } from '@/lib/touch-scroll';
+import { isMobileViewport } from '@/lib/viewport';
 
 const DESKTOP_FONT_SIZE = 15;
 const MOBILE_FONT_SIZE = 12;
-const MOBILE_MAX_WIDTH = 640;
+const FONT_FAMILY = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+const SCROLLBACK_LINES = 5000;
+
+/** Wait this long after the last resize event before re-rendering the last page. */
+const RESIZE_DEBOUNCE_MS = 180;
+/** Only re-render the last page when the width changed by at least this many columns. */
+const RESIZE_REPLAY_MIN_COLS = 4;
+
+/** Mobile DOM images span this fraction of the terminal width. */
+const DOM_IMAGE_WIDTH_FRACTION = 0.92;
+const DOM_IMAGE_MIN_COLS = 8;
+
+/** Erase the screen and scrollback, then move the cursor home. */
+const CLEAR_SCREEN = '\x1b[2J\x1b[3J\x1b[H';
+
+/** Command shown after leaving the scripts REPL. */
+const SCRIPTS_EXIT_COMMAND = 'scripts help';
 
 const terminalTheme = {
 	background: '#0b0f14',
@@ -65,24 +82,18 @@ export interface TerminalMount {
 	screen: HTMLElement;
 }
 
+/** Mirror the command in the address bar so the current page can be shared. */
 function syncUrlForCommand(command: string): void {
 	const path = commandToPath(command);
-	if (!path) {
-		return;
-	}
-
 	const current = `${window.location.pathname}${window.location.search}`;
-	if (current === path) {
-		return;
-	}
 
-	window.history.replaceState(null, '', path);
+	if (path && path !== current) {
+		window.history.replaceState(null, '', path);
+	}
 }
 
 function preferredFontSize(): number {
-	return window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`).matches
-		? MOBILE_FONT_SIZE
-		: DESKTOP_FONT_SIZE;
+	return isMobileViewport() ? MOBILE_FONT_SIZE : DESKTOP_FONT_SIZE;
 }
 
 function triggerDownload(url: string, filename: string): void {
@@ -95,37 +106,42 @@ function triggerDownload(url: string, filename: string): void {
 	anchor.remove();
 }
 
+function openInNewTab(url: string): void {
+	window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 /** Interactive xterm session with an inline prompt. */
-export class Terminal {
-	private readonly term: XtermTerminal;
-	private readonly fitAddon: FitAddon;
+export class TerminalSession {
+	private readonly term: Terminal;
+	private readonly fitAddon = new FitAddon();
 	private readonly screen: HTMLElement;
-	private readonly lineInput: LineInputState;
-	private readonly onData: { dispose: () => void };
+	private readonly lineInput: LineInputState = createLineInput();
+	private readonly onData: IDisposable;
 	private readonly detachTouchScroll: () => void;
-	private busy = true;
-	private lineWaiter: ((line: string) => void) | null = null;
 	private readonly imageDecorations: IDecoration[] = [];
+	/** True while a command runs; input is ignored unless a line is awaited. */
+	private busy = true;
+	/** Set while waiting for a line of input (e.g. the cookie prompt). */
+	private lineWaiter: ((line: string) => void) | null = null;
+	/** Last page-producing command, re-rendered when the terminal width changes. */
 	private lastPrintCommand: string | null = null;
 	private lastCols = 0;
 	private resizeTimer = 0;
 
 	constructor(mount: TerminalMount) {
 		this.screen = mount.screen;
-		this.lineInput = createLineInput();
 
-		this.term = new XtermTerminal({
+		this.term = new Terminal({
 			cursorBlink: true,
 			disableStdin: false,
-			fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+			fontFamily: FONT_FAMILY,
 			fontSize: preferredFontSize(),
 			lineHeight: 1.2,
 			theme: terminalTheme,
 			allowProposedApi: true,
-			scrollback: 5000,
+			scrollback: SCROLLBACK_LINES,
 		});
 
-		this.fitAddon = new FitAddon();
 		const imageAddon = new ImageAddon({
 			enableSizeReports: true,
 			sixelSupport: false,
@@ -176,44 +192,48 @@ export class Terminal {
 		window.clearTimeout(this.resizeTimer);
 		this.resizeTimer = window.setTimeout(() => {
 			const cols = this.term.cols;
-
-			if (
-				this.lastPrintCommand &&
+			const shouldReplay =
+				this.lastPrintCommand !== null &&
 				!this.busy &&
 				!this.lineWaiter &&
 				this.lastCols > 0 &&
-				Math.abs(cols - this.lastCols) >= 4
-			) {
-				this.lastCols = cols;
-				void this.replayLastCommand();
-				return;
-			}
+				Math.abs(cols - this.lastCols) >= RESIZE_REPLAY_MIN_COLS;
 
 			this.lastCols = cols;
-		}, 180);
+			if (shouldReplay) {
+				void this.replayLastCommand();
+			}
+		}, RESIZE_DEBOUNCE_MS);
 	};
 
 	/** Fit columns to the container and keep text wrapping aligned with the live width. */
 	private syncLayout(): void {
-		const nextFontSize = preferredFontSize();
-		if (this.term.options.fontSize !== nextFontSize) {
-			this.term.options.fontSize = nextFontSize;
+		const fontSize = preferredFontSize();
+		if (this.term.options.fontSize !== fontSize) {
+			this.term.options.fontSize = fontSize;
 		}
 
 		this.fitAddon.fit();
 		setWrapWidth(this.term.cols - 1);
 	}
 
+	/** Mark the session busy while `task` runs, then hand focus back to the prompt. */
+	private async whileBusy(task: () => Promise<void>): Promise<void> {
+		this.busy = true;
+		try {
+			await task();
+		} finally {
+			this.busy = false;
+			this.term.focus();
+		}
+	}
+
 	private write(data: string): Promise<void> {
-		return new Promise((resolve) => {
-			this.term.write(data, () => resolve());
-		});
+		return new Promise((resolve) => this.term.write(data, resolve));
 	}
 
 	private writeln(data = ''): Promise<void> {
-		return new Promise((resolve) => {
-			this.term.writeln(data, () => resolve());
-		});
+		return new Promise((resolve) => this.term.writeln(data, resolve));
 	}
 
 	private disposeImageDecorations(): void {
@@ -229,95 +249,66 @@ export class Terminal {
 			return;
 		}
 
-		this.busy = true;
-		try {
+		await this.whileBusy(async () => {
 			await this.applyCommandResult(await runCommand(command));
-		} finally {
-			this.busy = false;
-			this.term.focus();
+		});
+	}
+
+	private viewportSize(): TerminalViewport {
+		return {
+			width: this.term.element?.clientWidth || this.term.cols * 8,
+			height: this.term.element?.clientHeight || this.term.rows * 16,
+			rows: this.term.rows,
+		};
+	}
+
+	/** Mobile: overlay a DOM <img> on blank rows. Desktop: inline image via the IIP protocol. */
+	private async writeImage(src: string): Promise<void> {
+		try {
+			const viewport = this.viewportSize();
+			const png = isMobileLayout() ? null : await imageUrlToPngBase64(src);
+			const display = imageDisplaySize(png ?? (await imageNaturalSize(src)), viewport);
+
+			await this.writeln();
+
+			if (!png) {
+				await this.writeDomImage(src, display.rows);
+				return;
+			}
+
+			await this.write(buildInlineImageSequence(png.base64, png.size, display.widthPercent));
+			await this.writeln();
+		} catch {
+			await this.writeln(muted(`[image unavailable] ${src}`));
 		}
 	}
 
 	private async writeDomImage(src: string, rows: number): Promise<void> {
+		const fallback = muted(`[image] ${src}`);
 		const marker = this.term.registerMarker(0);
 		if (!marker) {
-			await this.writeln(muted(`[image] ${src}`));
+			await this.writeln(fallback);
 			return;
 		}
 
-		const cols = Math.max(8, Math.floor(this.term.cols * 0.92));
 		const decoration = this.term.registerDecoration({
 			marker,
-			width: cols,
+			width: Math.max(DOM_IMAGE_MIN_COLS, Math.floor(this.term.cols * DOM_IMAGE_WIDTH_FRACTION)),
 			height: rows,
 			layer: 'top',
 		});
 
 		if (!decoration) {
 			marker.dispose();
-			await this.writeln(muted(`[image] ${src}`));
+			await this.writeln(fallback);
 			return;
 		}
 
 		this.imageDecorations.push(decoration);
-		decoration.onRender((element) => {
-			if (element.dataset.blogImage === '1') {
-				return;
-			}
-			element.dataset.blogImage = '1';
-			element.classList.add('terminal-inline-image');
-			const img = document.createElement('img');
-			img.src = src;
-			img.alt = '';
-			img.draggable = false;
-			img.addEventListener('click', (event) => {
-				event.preventDefault();
-				event.stopPropagation();
-				window.open(src, '_blank', 'noopener,noreferrer');
-			});
-			element.appendChild(img);
-		});
+		decoration.onRender((element) => mountInlineImage(element, src));
 
 		for (let i = 0; i < rows; i += 1) {
-			await this.writeln('');
-		}
-	}
-
-	private async writeImage(src: string): Promise<void> {
-		try {
-			const canvasWidth = this.term.element?.clientWidth || this.term.cols * 8;
-			const canvasHeight = this.term.element?.clientHeight || this.term.rows * 16;
-			const cellHeight = canvasHeight / Math.max(1, this.term.rows);
-
-			if (isMobileLayout()) {
-				const { width, height } = await imageNaturalSize(src);
-				const display = imageDisplaySize(
-					width,
-					height,
-					canvasWidth,
-					canvasHeight,
-					cellHeight,
-					this.term.rows,
-				);
-				await this.writeln('');
-				await this.writeDomImage(src, display.rows);
-				return;
-			}
-
-			const { base64, size, width, height } = await imageUrlToPngBase64(src);
-			const display = imageDisplaySize(
-				width,
-				height,
-				canvasWidth,
-				canvasHeight,
-				cellHeight,
-				this.term.rows,
-			);
-			await this.writeln('');
-			await this.write(buildInlineImageSequence(base64, size, display.widthPercent));
-			await this.writeln('');
-		} catch {
-			await this.writeln(muted(`[image unavailable] ${src}`));
+			await this.writeln();
 		}
 	}
 
@@ -325,19 +316,11 @@ export class Terminal {
 	 * Stream lines into the terminal. When `pinTop` is set, keep the viewport locked
 	 * at the top while content grows below (avoids chase-to-bottom then jump-up).
 	 */
-	private async writeLines(lines: string[], options: { pinTop?: boolean } = {}): Promise<void> {
-		const pinTop = options.pinTop === true;
-
-		const keepTop = () => {
-			this.term.scrollToTop();
-		};
-
-		let disposeScroll: { dispose: () => void } | undefined;
+	private async writeLines(lines: string[], { pinTop = false } = {}): Promise<void> {
+		const keepTop = () => this.term.scrollToTop();
+		const scrollListener = pinTop ? this.term.onScroll(keepTop) : undefined;
 
 		if (pinTop) {
-			disposeScroll = this.term.onScroll(() => {
-				keepTop();
-			});
 			keepTop();
 		}
 
@@ -354,11 +337,11 @@ export class Terminal {
 				}
 			}
 		} finally {
-			disposeScroll?.dispose();
+			scrollListener?.dispose();
 		}
 	}
 
-	private applyScroll(scrollTo: 'top' | 'bottom'): void {
+	private applyScroll(scrollTo: ScrollTarget): void {
 		if (scrollTo === 'top') {
 			this.term.scrollToTop();
 		} else {
@@ -371,16 +354,12 @@ export class Terminal {
 	}
 
 	/** Prompt stays at the bottom of the buffer; tall pages open scrolled to the top. */
-	private finishPage(scrollTo: 'top' | 'bottom' = 'top'): void {
+	private finishPage(scrollTo: ScrollTarget = 'top'): void {
 		this.term.write(this.promptText());
 
-		if (scrollTo === 'bottom') {
-			this.applyScroll('bottom');
-			return;
-		}
-
 		// Tall content → start at top so you can read; short content → stay at bottom with the prompt.
-		this.applyScroll(this.contentOverflowsViewport() ? 'top' : 'bottom');
+		const showTop = scrollTo === 'top' && this.contentOverflowsViewport();
+		this.applyScroll(showTop ? 'top' : 'bottom');
 	}
 
 	private promptText(): string {
@@ -392,25 +371,26 @@ export class Terminal {
 		this.disposeImageDecorations();
 		// Erase via the write queue (after any pending Enter newline). Using term.clear()
 		// is racy and also keeps the active prompt/command line by design.
-		await this.write('\x1b[2J\x1b[3J\x1b[H');
+		await this.write(CLEAR_SCREEN);
 		this.applyScroll('top');
 	}
 
 	private openLink(uri: string): void {
-		if (uri.startsWith('/') && !uri.startsWith('//')) {
-			const command = pathToCommand(uri);
-			if (command) {
-				exitScriptsRepl();
-				syncUrlForCommand(command);
-				void this.runCommand(command);
-				return;
-			}
+		const isSitePath = uri.startsWith('/') && !uri.startsWith('//');
+		if (!isSitePath) {
+			openInNewTab(uri);
+			return;
+		}
 
+		const command = pathToCommand(uri);
+		if (!command) {
 			window.history.replaceState(null, '', uri);
 			return;
 		}
 
-		window.open(uri, '_blank', 'noopener,noreferrer');
+		exitScriptsRepl();
+		syncUrlForCommand(command);
+		void this.runCommand(command);
 	}
 
 	private async applyCommandResult(result: CommandResult): Promise<void> {
@@ -419,10 +399,7 @@ export class Terminal {
 		}
 
 		if (result.action === 'append') {
-			const lines = result.lines ?? [];
-			if (lines.length > 0) {
-				await this.writeLines(lines);
-			}
+			await this.writeLines(result.lines ?? []);
 			this.finishPage(result.scrollTo ?? 'bottom');
 			return;
 		}
@@ -432,9 +409,7 @@ export class Terminal {
 			resetLineInput(this.lineInput);
 			const scrollTo = result.scrollTo ?? 'top';
 			const hasImages = result.lines.some(isImageLine);
-			await this.writeLines(result.lines, {
-				pinTop: scrollTo === 'top' && !hasImages,
-			});
+			await this.writeLines(result.lines, { pinTop: scrollTo === 'top' && !hasImages });
 			this.finishPage(scrollTo);
 			return;
 		}
@@ -448,6 +423,18 @@ export class Terminal {
 		});
 	}
 
+	/** Hand `line` to a pending `waitForLine()` call. Returns false when nothing was waiting. */
+	private resolveLineWaiter(line: string): boolean {
+		const resolve = this.lineWaiter;
+		if (!resolve) {
+			return false;
+		}
+
+		this.lineWaiter = null;
+		resolve(line);
+		return true;
+	}
+
 	private async promptCookiesIfNeeded(): Promise<void> {
 		if (getCookieChoice()) {
 			enableAnalyticsIfAllowed();
@@ -457,8 +444,7 @@ export class Terminal {
 		await this.writeLines(cookiePromptLines());
 		this.term.write(`${color.yellow('y/n')} ${color.brightBlue('>')} `);
 
-		const answer = await this.waitForLine();
-		const choice = parseCookieAnswer(answer);
+		const choice = parseCookieAnswer(await this.waitForLine());
 		applyCookieChoice(choice);
 
 		await this.writeln(
@@ -466,7 +452,7 @@ export class Terminal {
 				? color.brightGreen('Cookies accepted. Analytics enabled.')
 				: color.yellow('Cookies declined. Analytics stay off.'),
 		);
-		await this.writeln('');
+		await this.writeln();
 		await this.clearPage();
 	}
 
@@ -484,7 +470,7 @@ export class Terminal {
 		}
 
 		await this.writeLines([
-			color.bold(color.brightGreen(`Welcome to ${os.osName}`)),
+			heading(`Welcome to ${os.osName}`),
 			muted(`Opening shared link → running: ${initialCommand}`),
 			'',
 		]);
@@ -502,17 +488,12 @@ export class Terminal {
 		}
 
 		if (isScriptsReplActive()) {
-			this.busy = true;
-
-			try {
+			await this.whileBusy(async () => {
 				await this.applyCommandResult(evalScriptsLine(command));
 				if (!isScriptsReplActive()) {
-					syncUrlForCommand('scripts help');
+					syncUrlForCommand(SCRIPTS_EXIT_COMMAND);
 				}
-			} finally {
-				this.busy = false;
-				this.term.focus();
-			}
+			});
 			return;
 		}
 
@@ -522,14 +503,9 @@ export class Terminal {
 			this.lastPrintCommand = trimmed;
 		}
 
-		this.busy = true;
-
-		try {
+		await this.whileBusy(async () => {
 			await this.applyCommandResult(await runCommand(command));
-		} finally {
-			this.busy = false;
-			this.term.focus();
-		}
+		});
 	}
 
 	private handleInput(data: string): void {
@@ -537,30 +513,58 @@ export class Terminal {
 			return;
 		}
 
-		const result = handleLineInputKey(this.term, data, this.lineInput);
-		if (result === 'submit') {
-			const command = readLineInput(this.lineInput);
-			resetLineInput(this.lineInput);
-			if (this.lineWaiter) {
-				const resolve = this.lineWaiter;
-				this.lineWaiter = null;
-				resolve(command);
-				return;
-			}
-			void this.runCommand(command);
-		} else if (result === 'cancel') {
-			if (this.lineWaiter) {
-				const resolve = this.lineWaiter;
-				this.lineWaiter = null;
-				resolve('');
-				return;
-			}
-			if (isScriptsReplActive()) {
-				exitScriptsRepl();
-				void this.runCommand('scripts help');
-				return;
-			}
-			this.finishPage('bottom');
+		const key = handleLineInputKey(this.term, data, this.lineInput);
+
+		if (key === 'submit') {
+			this.submitLine();
+		} else if (key === 'cancel') {
+			this.cancelLine();
 		}
 	}
+
+	/** Enter: answer a pending prompt, or run the line as a command. */
+	private submitLine(): void {
+		const line = this.lineInput.buffer;
+		resetLineInput(this.lineInput);
+
+		if (!this.resolveLineWaiter(line)) {
+			void this.runCommand(line);
+		}
+	}
+
+	/** Ctrl+C: dismiss a pending prompt, leave the REPL, or start a fresh prompt line. */
+	private cancelLine(): void {
+		if (this.resolveLineWaiter('')) {
+			return;
+		}
+
+		if (isScriptsReplActive()) {
+			exitScriptsRepl();
+			void this.runCommand(SCRIPTS_EXIT_COMMAND);
+			return;
+		}
+
+		this.finishPage('bottom');
+	}
+}
+
+/** Fill an xterm decoration element with a clickable image (once per element). */
+function mountInlineImage(element: HTMLElement, src: string): void {
+	if (element.dataset.blogImage === '1') {
+		return;
+	}
+
+	element.dataset.blogImage = '1';
+	element.classList.add('terminal-inline-image');
+
+	const img = document.createElement('img');
+	img.src = src;
+	img.alt = '';
+	img.draggable = false;
+	img.addEventListener('click', (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		openInNewTab(src);
+	});
+	element.appendChild(img);
 }

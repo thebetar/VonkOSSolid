@@ -1,9 +1,9 @@
 /* @refresh reload */
+import { Meta, MetaProvider, Title } from '@solidjs/meta';
 import { render } from 'solid-js/web';
-import { MetaProvider, Title, Meta } from '@solidjs/meta';
 
 import '@/index.css';
-import Terminal from './components/terminal';
+import { Terminal } from '@/components/terminal';
 
 const root = document.getElementById('app');
 
@@ -16,8 +16,8 @@ if (!(root instanceof HTMLElement)) {
 // Clear SEO/no-JS fallback markup before mounting the interactive terminal.
 root.innerHTML = '';
 
-render(() => {
-	return (
+render(
+	() => (
 		<MetaProvider>
 			<Title>VonkProgramming - Full-Stack Engineer & Freelancer</Title>
 			<Meta
@@ -26,5 +26,6 @@ render(() => {
 			/>
 			<Terminal />
 		</MetaProvider>
-	);
-}, root);
+	),
+	root,
+);

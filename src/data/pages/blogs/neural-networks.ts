@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description: '',
 	date: '2025-02-28',
 	link: 'https://vonkprogramming.nl/blogs/neural-networks',
+	images: ['/assets/images/blogs/neural-networks/simple_neural_network.jpg'],
 	content: `
 With the rise of AI, the concept of neural networks in computer
 science has grown significantly. But how do they actually work?

@@ -5,7 +5,7 @@ export interface CommandUsage {
 	description: string;
 }
 
-export interface CommandHelpDocs {
+interface CommandHelpDocs {
 	name: string;
 	summary: string;
 	about: string;
@@ -163,24 +163,14 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 	},
 ];
 
-function withCatalogAliases(docs: CommandHelpDocs): CommandHelpEntry {
-	const catalog = findCatalogEntry(docs.name);
-	const aliases = catalog ? [...catalog.aliases] : [];
+/** Help docs with aliases taken from the command catalog. */
+export const COMMAND_HELP: CommandHelpEntry[] = COMMAND_HELP_DOCS.map((docs) => ({
+	...docs,
+	aliases: [...(findCatalogEntry(docs.name)?.aliases ?? [])],
+}));
 
-	return {
-		...docs,
-		aliases,
-	};
-}
-
-export const COMMAND_HELP: CommandHelpEntry[] = COMMAND_HELP_DOCS.map(withCatalogAliases);
-
+/** Help entry for a command name or alias. */
 export function findCommandHelp(query: string): CommandHelpEntry | undefined {
 	const catalog = findCatalogEntry(query);
-
-	if (!catalog) {
-		return undefined;
-	}
-
-	return COMMAND_HELP.find((entry) => entry.name === catalog.name);
+	return catalog && COMMAND_HELP.find((entry) => entry.name === catalog.name);
 }

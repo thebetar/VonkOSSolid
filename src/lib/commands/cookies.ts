@@ -1,22 +1,36 @@
 import { accent, color, heading, muted, success } from '@/lib/ansi';
-import {
-	applyCookieChoice,
-	getCookieChoice,
-	parseCookieChoice,
-	type CookieChoice,
-} from '@/lib/consent';
 import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
 import { fail, getSubcommand, ok } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
+import {
+	applyCookieChoice,
+	type CookieChoice,
+	getCookieChoice,
+	parseCookieChoice,
+} from '@/lib/consent';
+
+const STATUS_SUBCOMMANDS = new Set(['status', 'get']);
+
+const CHOICE_LABELS: Record<CookieChoice, string> = {
+	accept: color.brightGreen('accepted'),
+	decline: color.yellow('declined'),
+};
+
+/** Confirmation shown after changing the choice. */
+const CHOICE_CONFIRMATIONS: Record<CookieChoice, string[]> = {
+	accept: [
+		success('Analytics cookies accepted.'),
+		muted('SparkTracker is now enabled for this browser.'),
+	],
+	decline: [
+		color.yellow('Analytics cookies declined.'),
+		muted('Reload the page if tracking was already running this session.'),
+		muted(`Change later with ${accent('cookies accept')}`),
+	],
+};
 
 function statusLines(choice: CookieChoice | null): string[] {
-	let current = muted('not set');
-
-	if (choice === 'accept') {
-		current = color.brightGreen('accepted');
-	} else if (choice === 'decline') {
-		current = color.yellow('declined');
-	}
+	const current = choice ? CHOICE_LABELS[choice] : muted('not set');
 
 	return [
 		heading('Cookies'),
@@ -34,38 +48,16 @@ export function cookiesCommand(args: string[]): CommandResult {
 		return commandHelpResult('cookies');
 	}
 
-	if (sub === 'status' || sub === 'get') {
+	if (STATUS_SUBCOMMANDS.has(sub)) {
 		return ok(statusLines(getCookieChoice()), 'bottom');
 	}
 
 	const choice = parseCookieChoice(sub);
 
-	if (choice === 'accept') {
-		applyCookieChoice('accept');
-		return ok(
-			[
-				heading('Cookies'),
-				'',
-				success('Analytics cookies accepted.'),
-				muted('SparkTracker is now enabled for this browser.'),
-			],
-			'bottom',
-		);
+	if (!choice) {
+		return fail(`Unknown cookies command: ${sub}`, 'Try: cookies help');
 	}
 
-	if (choice === 'decline') {
-		applyCookieChoice('decline');
-		return ok(
-			[
-				heading('Cookies'),
-				'',
-				color.yellow('Analytics cookies declined.'),
-				muted('Reload the page if tracking was already running this session.'),
-				muted(`Change later with ${accent('cookies accept')}`),
-			],
-			'bottom',
-		);
-	}
-
-	return fail(`Unknown cookies command: ${sub}`, 'Try: cookies help');
+	applyCookieChoice(choice);
+	return ok([heading('Cookies'), '', ...CHOICE_CONFIRMATIONS[choice]], 'bottom');
 }

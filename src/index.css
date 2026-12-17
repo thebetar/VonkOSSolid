@@ -1,3 +1,5 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: xterm sizes its elements with inline styles, which only !important can override. */
+
 *,
 *::before,
 *::after {

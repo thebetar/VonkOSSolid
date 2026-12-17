@@ -1,33 +1,29 @@
-import { color, muted, wrapText } from '@/lib/ansi';
+import { color, heading, muted, wrapStyled } from '@/lib/ansi';
 
-export const COOKIE_STORAGE_KEY = 'cookie-accept';
-export const SPARK_TRACKER_URL =
+const COOKIE_STORAGE_KEY = 'cookie-accept';
+const SPARK_TRACKER_ID = 'spark-tracker';
+const SPARK_TRACKER_URL =
 	'https://cdn.jsdelivr.net/gh/thebetar/SparkTracker@master/dist/spark-tracker.min.js';
+
+const ACCEPT_ANSWERS = new Set(['y', 'yes', 'accept']);
+const DECLINE_ANSWERS = new Set(['n', 'no', 'deny', 'decline']);
 
 export type CookieChoice = 'accept' | 'decline';
 
 export function getCookieChoice(): CookieChoice | null {
 	const value = localStorage.getItem(COOKIE_STORAGE_KEY);
-
-	if (value === 'accept' || value === 'decline') {
-		return value;
-	}
-
-	return null;
+	return value === 'accept' || value === 'decline' ? value : null;
 }
 
-export function setCookieChoice(choice: CookieChoice): void {
-	localStorage.setItem(COOKIE_STORAGE_KEY, choice);
-}
-
+/** Interpret a typed answer (`y`, `no`, `accept`, …); null when it is neither. */
 export function parseCookieChoice(value: string): CookieChoice | null {
 	const answer = value.trim().toLowerCase();
 
-	if (answer === 'y' || answer === 'yes' || answer === 'accept') {
+	if (ACCEPT_ANSWERS.has(answer)) {
 		return 'accept';
 	}
 
-	if (answer === 'n' || answer === 'no' || answer === 'deny' || answer === 'decline') {
+	if (DECLINE_ANSWERS.has(answer)) {
 		return 'decline';
 	}
 
@@ -39,20 +35,20 @@ export function parseCookieAnswer(line: string): CookieChoice {
 	return parseCookieChoice(line) ?? 'decline';
 }
 
-export function loadAnalytics(): void {
-	if (document.getElementById('spark-tracker')) {
+function loadAnalytics(): void {
+	if (document.getElementById(SPARK_TRACKER_ID)) {
 		return;
 	}
 
 	const script = document.createElement('script');
-	script.id = 'spark-tracker';
+	script.id = SPARK_TRACKER_ID;
 	script.defer = true;
 	script.src = SPARK_TRACKER_URL;
 	document.head.appendChild(script);
 }
 
 export function applyCookieChoice(choice: CookieChoice): void {
-	setCookieChoice(choice);
+	localStorage.setItem(COOKIE_STORAGE_KEY, choice);
 	if (choice === 'accept') {
 		loadAnalytics();
 	}
@@ -66,11 +62,12 @@ export function enableAnalyticsIfAllowed(): void {
 
 export function cookiePromptLines(): string[] {
 	return [
-		color.bold(color.brightGreen('Cookie statement')),
+		heading('Cookie statement'),
 		'',
-		...wrapText(
+		...wrapStyled(
 			'This site sprinkles digital cookies to see what you love. They play nice — no personal info. Privacy first, like a squirrel and its acorns.',
-		).map((line) => color.white(line)),
+			color.white,
+		),
 		'',
 		color.white('Accept analytics cookies?'),
 		muted('y / yes to accept · n / no or Enter to decline'),

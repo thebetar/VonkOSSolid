@@ -1,6 +1,6 @@
-export type CommandKind = 'page' | 'collection' | 'custom';
+type CommandKind = 'page' | 'collection' | 'custom';
 
-export interface CommandCatalogEntry {
+interface CommandCatalogEntry {
 	name: string;
 	aliases: string[];
 	/** URL path segment; defaults to `name`. */
@@ -8,7 +8,7 @@ export interface CommandCatalogEntry {
 	kind: CommandKind;
 }
 
-export const COMMAND_CATALOG = [
+const COMMAND_CATALOG = [
 	{ name: 'help', aliases: ['h', '?'], kind: 'page' },
 	{ name: 'about', aliases: ['a'], kind: 'page' },
 	{ name: 'contact', aliases: ['c'], kind: 'page' },
@@ -23,26 +23,20 @@ export const COMMAND_CATALOG = [
 	{ name: 'resume', aliases: ['r'], kind: 'custom' },
 ] as const satisfies readonly CommandCatalogEntry[];
 
-export type CommandName = (typeof COMMAND_CATALOG)[number]['name'];
-
 export type CatalogEntry = (typeof COMMAND_CATALOG)[number];
 
+export type CommandName = CatalogEntry['name'];
+
+/** Find a command by name or alias (case-insensitive). */
 export function findCatalogEntry(query: string): CatalogEntry | undefined {
 	const q = query.toLowerCase();
 
-	return COMMAND_CATALOG.find((entry) => {
-		if (entry.name === q) {
-			return true;
-		}
-
-		return (entry.aliases as readonly string[]).includes(q);
-	});
+	return COMMAND_CATALOG.find(
+		(entry) => entry.name === q || (entry.aliases as readonly string[]).includes(q),
+	);
 }
 
+/** URL path segment for a command, e.g. `blogs` for `blog`. */
 export function catalogPath(entry: CatalogEntry): string {
-	if ('path' in entry && entry.path) {
-		return entry.path;
-	}
-
-	return entry.name;
+	return 'path' in entry ? entry.path : entry.name;
 }

@@ -1,13 +1,15 @@
-export enum SkillType {
-	LANGUAGE = 'LANGUAGE',
-	PROGRAMMING_LANGUAGE = 'PROGRAMMING_LANGUAGE',
-	DATABASE = 'DATABASE',
-	FRAMEWORK = 'FRAMEWORK',
-	TOOL = 'TOOL',
-	INFRASTRUCTURE = 'INFRASTRUCTURE',
-	ECOMMERCE = 'ECOMMERCE',
-	OTHER = 'OTHER',
-}
+export const SkillType = {
+	LANGUAGE: 'LANGUAGE',
+	PROGRAMMING_LANGUAGE: 'PROGRAMMING_LANGUAGE',
+	DATABASE: 'DATABASE',
+	FRAMEWORK: 'FRAMEWORK',
+	TOOL: 'TOOL',
+	INFRASTRUCTURE: 'INFRASTRUCTURE',
+	ECOMMERCE: 'ECOMMERCE',
+	OTHER: 'OTHER',
+} as const;
+
+export type SkillType = (typeof SkillType)[keyof typeof SkillType];
 
 export interface Skill {
 	title: string;
@@ -40,6 +42,7 @@ export const skillTypeOrder: SkillType[] = [
 	SkillType.LANGUAGE,
 ];
 
+/** Extra spellings accepted by `skills get <category>`. */
 export const skillTypeAliases: Record<string, SkillType> = {
 	language: SkillType.LANGUAGE,
 	languages: SkillType.LANGUAGE,

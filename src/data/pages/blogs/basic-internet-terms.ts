@@ -9,6 +9,13 @@ const blog: BlogEntry = {
 		'A beginner-friendly guide demystifying everyday internet terminology. Learn how networks, IP addresses, DNS, firewalls, HTTPS, and VPNs actually work to keep you connected and secure online.',
 	date: '2026-04-26',
 	link: 'https://vonkprogramming.nl/blogs/basic-internet-terms',
+	images: [
+		'/assets/images/blogs/basic-internet-terms/network-diagram.webp',
+		'/assets/images/blogs/basic-internet-terms/ip-address.webp',
+		'/assets/images/blogs/basic-internet-terms/goudengids.webp',
+		'/assets/images/blogs/basic-internet-terms/caeser-cipher.webp',
+		'/assets/images/blogs/basic-internet-terms/vpn-diagram.webp',
+	],
 	content: `
 Recently I set up my own VPN and realized something. Despite the
   constant stream of advertisements from companies like NordVPN,

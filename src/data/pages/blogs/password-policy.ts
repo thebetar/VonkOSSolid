@@ -9,6 +9,12 @@ const blog: BlogEntry = {
 		'Passwords are the key to your online identity and data. In this blog, I will explain what makes a good password, why using just one password is risky, and how a password manager can help you stay secure in an increasingly dangerous online world.',
 	date: '2026-05-21',
 	link: 'https://vonkprogramming.nl/blogs/password-policy',
+	images: [
+		'/assets/images/blogs/password-policy/secure.webp',
+		'/assets/images/blogs/password-policy/password-generator.webp',
+		'/assets/images/blogs/password-policy/proton-pass.webp',
+		'/assets/images/blogs/password-policy/secure.webp',
+	],
 	content: `
 [Image: Secure]
 

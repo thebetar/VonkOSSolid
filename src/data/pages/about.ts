@@ -1,4 +1,4 @@
-import { accent, color, heading, label, link, muted, wrapText } from '@/lib/ansi';
+import { accent, color, heading, label, link, muted, wrapStyled } from '@/lib/ansi';
 
 const aboutParagraphs = [
 	'With nearly a decade of professional experience, I am a developer specializing in PHP, JavaScript, and Python, with a passion for C++ and Go. As a freelancer, I am dedicated to delivering high-quality software and continuously expanding my skills.',
@@ -7,27 +7,21 @@ const aboutParagraphs = [
 ];
 
 export function showAbout(): string[] {
-	const lines: string[] = [
+	const links = [
+		link('/projects', 'projects list'),
+		link('/blogs', 'blog list'),
+		link('/blogs/latest', 'blog get latest'),
+	];
+
+	return [
 		heading('About'),
 		'',
 		`${label('Name:')}  ${color.brightWhite('Lars Vonk')}`,
 		`${label('Role:')}  ${accent('Full-Stack Engineer')} | ${accent('Custom Software Solutions')}`,
 		'',
-	];
-
-	for (const paragraph of aboutParagraphs) {
-		lines.push(...wrapText(paragraph).map((line) => color.white(line)));
-		lines.push('');
-	}
-
-	lines.push(
+		...aboutParagraphs.flatMap((paragraph) => [...wrapStyled(paragraph, color.white), '']),
 		muted('See also: ') +
-			link('/projects', 'projects list') +
-			muted(' | ') +
-			link('/blogs', 'blog list') +
-			muted(' | ') +
-			link('/blogs/latest', 'blog get latest') +
+			links.join(muted(' | ')) +
 			muted(' | experience list | skills list | contact'),
-	);
-	return lines;
+	];
 }

@@ -1,11 +1,19 @@
-import { color, getWrapWidth, heading, muted, wrapText } from '@/lib/ansi';
 import {
+	type Skill,
 	SkillType,
 	skillTypeAliases,
 	skillTypeLabels,
 	skillTypeOrder,
-	type Skill,
-} from './skills.type';
+} from '@/data/pages/skills.type';
+import { color, getWrapWidth, heading, isNarrowTerminal, muted, wrapStyled } from '@/lib/ansi';
+
+const MAX_LEVEL = 5;
+/** Below this width, skill tables collapse into compact rows without a header. */
+const COMPACT_TABLE_WIDTH = 48;
+/** Column where category labels start, per list style. */
+const CATEGORY_LABEL_COLUMN = { command: 36, token: 24 } as const;
+
+type CategoryListStyle = keyof typeof CATEGORY_LABEL_COLUMN;
 
 export const skills: Skill[] = [
 	{
@@ -579,7 +587,51 @@ export const skills: Skill[] = [
 
 function stars(level: number): string {
 	// ASCII keeps column width stable across fonts/terminals (esp. mobile).
-	return color.yellow('*'.repeat(level)) + color.dim('.'.repeat(5 - level));
+	return color.yellow('*'.repeat(level)) + color.dim('.'.repeat(MAX_LEVEL - level));
+}
+
+/** Highest level first, then most years. */
+function compareSkills(a: Skill, b: Skill): number {
+	return b.level - a.level || b.years - a.years;
+}
+
+function skillsOfType(type: SkillType): Skill[] {
+	return skills.filter((skill) => skill.type === type);
+}
+
+function skillRow(skill: Skill, title: string, yearsWidth: number): string {
+	const years = `${skill.years}y`.padStart(yearsWidth);
+	return `  ${color.brightWhite(title)}  ${color.dim(years)}  ${stars(skill.level)}`;
+}
+
+/** Narrow terminals: compact "Name  9y  *****" rows, truncating long names. */
+function renderCompactSkillRows(group: Skill[], yearsWidth: number): string[] {
+	const titleWidth = Math.min(
+		Math.max(...group.map((skill) => skill.title.length)),
+		Math.max(10, getWrapWidth() - yearsWidth - 11),
+	);
+
+	return group.map((skill) => {
+		const title =
+			skill.title.length > titleWidth
+				? `${skill.title.slice(0, Math.max(1, titleWidth - 1))}.`
+				: skill.title.padEnd(titleWidth);
+		return skillRow(skill, title, yearsWidth);
+	});
+}
+
+function renderSkillTable(group: Skill[], yearsWidth: number): string[] {
+	const titleWidth = Math.max(...group.map((skill) => skill.title.length), 'Name'.length);
+	const tableYearsWidth = Math.max(yearsWidth, 'Years'.length);
+
+	const header = `  ${color.dim('Name'.padEnd(titleWidth))}  ${color.dim('Years'.padStart(tableYearsWidth))}  ${color.dim('Level')}`;
+	const divider = `  ${color.dim('-'.repeat(titleWidth))}  ${color.dim('-'.repeat(tableYearsWidth))}  ${color.dim('-'.repeat(MAX_LEVEL))}`;
+
+	return [
+		header,
+		divider,
+		...group.map((skill) => skillRow(skill, skill.title.padEnd(titleWidth), tableYearsWidth)),
+	];
 }
 
 function renderSkillRows(group: Skill[]): string[] {
@@ -587,83 +639,51 @@ function renderSkillRows(group: Skill[]): string[] {
 		return [muted('  (no skills in this list)')];
 	}
 
-	const width = getWrapWidth();
 	const yearsWidth = Math.max(...group.map((skill) => `${skill.years}y`.length), 2);
 
-	// Narrow: compact "Name  9y  *****" rows without a padded table.
-	if (width < 48) {
-		const titleWidth = Math.min(
-			Math.max(...group.map((skill) => skill.title.length)),
-			Math.max(10, width - yearsWidth - 11),
-		);
-
-		return group.map((skill) => {
-			const title =
-				skill.title.length > titleWidth
-					? `${skill.title.slice(0, Math.max(1, titleWidth - 1))}.`
-					: skill.title.padEnd(titleWidth);
-			const years = `${skill.years}y`.padStart(yearsWidth);
-			return `  ${color.brightWhite(title)}  ${color.dim(years)}  ${stars(skill.level)}`;
-		});
-	}
-
-	const titleWidth = Math.max(...group.map((skill) => skill.title.length), 'Name'.length);
-	const headerYearsWidth = Math.max(yearsWidth, 'Years'.length);
-
-	const header = `  ${color.dim('Name'.padEnd(titleWidth))}  ${color.dim('Years'.padStart(headerYearsWidth))}  ${color.dim('Level')}`;
-	const divider = `  ${color.dim('-'.repeat(titleWidth))}  ${color.dim('-'.repeat(headerYearsWidth))}  ${color.dim('-'.repeat(5))}`;
-
-	const rows = group.map((skill) => {
-		const years = `${skill.years}y`.padStart(headerYearsWidth);
-		return `  ${color.brightWhite(skill.title.padEnd(titleWidth))}  ${color.dim(years)}  ${stars(skill.level)}`;
-	});
-
-	return [header, divider, ...rows];
+	return getWrapWidth() < COMPACT_TABLE_WIDTH
+		? renderCompactSkillRows(group, yearsWidth)
+		: renderSkillTable(group, yearsWidth);
 }
 
+/** Category name as typed after `skills get`, e.g. `programming-language`. */
 function categoryCommandToken(type: SkillType): string {
 	return type.toLowerCase().replaceAll('_', '-');
 }
 
-function renderCategoryEntries(prefix: 'command' | 'token'): string[] {
+function renderCategoryEntries(style: CategoryListStyle): string[] {
 	const width = getWrapWidth();
-	const lines: string[] = [];
 
-	for (const type of skillTypeOrder) {
+	return skillTypeOrder.flatMap((type) => {
 		const token = categoryCommandToken(type);
-		const count = skills.filter((skill) => skill.type === type).length;
-		const label = `${skillTypeLabels[type]} (${count})`;
-		const left = prefix === 'command' ? `skills get ${token}` : token;
+		const count = skillsOfType(type).length;
+		const categoryLabel = `${skillTypeLabels[type]} (${count})`;
+		const left = style === 'command' ? `skills get ${token}` : token;
 
 		// Stack on narrow screens so long tokens don't overflow.
-		if (width < 56 || left.length + 4 + label.length > width) {
-			lines.push(`  ${color.yellow(left)}`);
-			lines.push(muted(`    ${label}`));
-			continue;
+		if (isNarrowTerminal() || left.length + 4 + categoryLabel.length > width) {
+			return [`  ${color.yellow(left)}`, muted(`    ${categoryLabel}`)];
 		}
 
-		const padTo = prefix === 'command' ? 36 : 24;
-		const pad = ' '.repeat(Math.max(2, padTo - left.length));
-		lines.push(
+		const pad = ' '.repeat(Math.max(2, CATEGORY_LABEL_COLUMN[style] - left.length));
+		return [
 			`  ${color.yellow(left)}${pad}${color.brightWhite(skillTypeLabels[type])}  ${color.dim(`(${count})`)}`,
-		);
-	}
-
-	return lines;
+		];
+	});
 }
 
-function listTopSkills(): string[] {
+export function listTopSkills(): string[] {
 	const top = skills.filter((skill) => skill.featured).sort(compareSkills);
 
 	return [
 		heading('Skills'),
-		...wrapText('Featured skills below. Full lists are per category.').map((line) => muted(line)),
+		...wrapStyled('Featured skills below. Full lists are per category.', muted),
 		'',
 		color.brightCyan('Top skills'),
 		...renderSkillRows(top),
 		'',
 		color.brightCyan('Categories'),
-		...wrapText('Run: skills get <category>').map((line) => muted(line)),
+		...wrapStyled('Run: skills get <category>', muted),
 		'',
 		...renderCategoryEntries('command'),
 		'',
@@ -671,10 +691,10 @@ function listTopSkills(): string[] {
 	];
 }
 
-function listSkillCategories(): string[] {
+export function listSkillCategories(): string[] {
 	return [
 		heading('Skill categories'),
-		...wrapText('Use any of these with: skills get <category>').map((line) => muted(line)),
+		...wrapStyled('Use any of these with: skills get <category>', muted),
 		'',
 		...renderCategoryEntries('token'),
 		'',
@@ -683,50 +703,26 @@ function listSkillCategories(): string[] {
 }
 
 function listCategory(type: SkillType): string[] {
-	const group = skills.filter((skill) => skill.type === type).sort(compareSkills);
-
 	return [
 		heading(`Skills · ${skillTypeLabels[type]}`),
 		'',
-		...renderSkillRows(group),
+		...renderSkillRows(skillsOfType(type).sort(compareSkills)),
 		'',
-		...wrapText('Back: skills list  |  skills get categories').map((line) => muted(line)),
+		...wrapStyled('Back: skills list  |  skills get categories', muted),
 	];
 }
 
+/** Match a category by alias/token (`frameworks`, `programming-language`) or by its label. */
 function resolveCategory(query: string): SkillType | undefined {
-	const q = query.trim().toLowerCase().replaceAll(' ', '-');
+	const q = query.trim().toLowerCase();
 
-	if (skillTypeAliases[q]) {
-		return skillTypeAliases[q];
-	}
-
-	const normalizedQuery = query.trim().toLowerCase();
-
-	for (const [key, labelText] of Object.entries(skillTypeLabels)) {
-		if (labelText.toLowerCase() === normalizedQuery) {
-			return key as SkillType;
-		}
-	}
-
-	return undefined;
+	return (
+		skillTypeAliases[q.replaceAll(' ', '-')] ??
+		skillTypeOrder.find((type) => skillTypeLabels[type].toLowerCase() === q)
+	);
 }
-
-function compareSkills(
-	a: { level: number; years: number },
-	b: { level: number; years: number },
-): number {
-	if (b.level !== a.level) {
-		return b.level - a.level;
-	}
-
-	return b.years - a.years;
-}
-
-export { listTopSkills, listSkillCategories };
 
 export function showSkillCategory(query: string): string[] | null {
 	const type = resolveCategory(query);
-	if (!type) return null;
-	return listCategory(type);
+	return type ? listCategory(type) : null;
 }

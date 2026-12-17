@@ -1,23 +1,32 @@
+const BLOG_STATS_URL = '/scripts/blog.php';
+const REQUEST_TIMEOUT_MS = 4000;
+
+/** Views already counted this session, so re-opening a post does not count it again. */
+const lastViewCounts = new Map<number, number | null>();
+
 function toViewCount(value: unknown): number | null {
 	const n = Number(value);
 	return Number.isFinite(n) ? n : null;
 }
 
+async function fetchJson(url: string): Promise<unknown> {
+	const res = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+	if (!res.ok) {
+		throw new Error(`Request failed: ${res.status}`);
+	}
+	return res.json();
+}
+
+/** View counts for all posts, keyed by numeric id. Empty when the stats endpoint is unavailable. */
 export async function fetchBlogViewCounts(): Promise<Map<number, number>> {
+	const counts = new Map<number, number>();
+
 	try {
-		const res = await fetch('/scripts/blog.php', {
-			signal: AbortSignal.timeout(4000),
-		});
-		if (!res.ok) {
-			return new Map();
-		}
-
-		const data: unknown = await res.json();
+		const data = await fetchJson(BLOG_STATS_URL);
 		if (!Array.isArray(data)) {
-			return new Map();
+			return counts;
 		}
 
-		const map = new Map<number, number>();
 		for (const row of data) {
 			if (!row || typeof row !== 'object') {
 				continue;
@@ -27,43 +36,30 @@ export async function fetchBlogViewCounts(): Promise<Map<number, number>> {
 			const id = Number(record.id);
 			const views = toViewCount(record.views);
 			if (Number.isFinite(id) && views !== null) {
-				map.set(id, views);
+				counts.set(id, views);
 			}
 		}
-
-		return map;
 	} catch {
-		return new Map();
+		// Stats are optional; show the list without them.
 	}
+
+	return counts;
 }
 
-const trackedViewIds = new Set<number>();
-const lastViewCounts = new Map<number, number>();
-
+/** Count a view of post `id` (once per session) and return its updated view count. */
 export async function trackBlogView(id: number): Promise<number | null> {
-	if (trackedViewIds.has(id)) {
+	if (lastViewCounts.has(id)) {
 		return lastViewCounts.get(id) ?? null;
 	}
 
 	try {
-		const res = await fetch(`/scripts/blog.php?id=${encodeURIComponent(String(id))}`, {
-			signal: AbortSignal.timeout(4000),
-		});
-		if (!res.ok) {
-			return null;
-		}
-
-		const data: unknown = await res.json();
+		const data = await fetchJson(`${BLOG_STATS_URL}?id=${encodeURIComponent(String(id))}`);
 		if (!data || typeof data !== 'object' || !('blog' in data)) {
 			return null;
 		}
 
-		const blog = (data as { blog?: { views?: unknown } }).blog;
-		const views = toViewCount(blog?.views);
-		trackedViewIds.add(id);
-		if (views !== null) {
-			lastViewCounts.set(id, views);
-		}
+		const views = toViewCount((data as { blog?: { views?: unknown } }).blog?.views);
+		lastViewCounts.set(id, views);
 		return views;
 	} catch {
 		return null;

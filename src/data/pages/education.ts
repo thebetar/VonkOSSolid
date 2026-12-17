@@ -1,5 +1,6 @@
-import { accent, color, heading, label, muted, wrapIndented, wrapText } from '@/lib/ansi';
 import { collectionListPage, findEntry } from '@/data/pages/list-page';
+import { accent, color, heading, label, muted, strong, wrapIndented, wrapStyled } from '@/lib/ansi';
+import type { ListPage } from '@/lib/paginate';
 
 export interface EducationEntry {
 	id: string;
@@ -106,43 +107,40 @@ export const education: EducationEntry[] = [
 ].sort((a, b) => b.sortDate.localeCompare(a.sortDate));
 
 function findEducation(query: string): EducationEntry | undefined {
-	return findEntry(education, query, (entry) => [entry.id, entry.name], { includes: true });
+	return findEntry(education, query, (entry) => [entry.id, entry.name], { partialMatch: true });
 }
 
-export function listEducation(page: number): { lines: string[]; page: number } {
+function period(entry: EducationEntry): string {
+	return `${entry.startDate} — ${entry.endDate}`;
+}
+
+export function listEducation(page: number): ListPage {
 	return collectionListPage({
 		title: 'Education',
 		command: 'education',
 		items: education,
 		page,
 		renderItem: (entry, idWidth) => [
-			`${color.yellow(entry.id.padEnd(idWidth))}  ${color.bold(color.brightWhite(entry.name))}`,
-			`  ${color.dim(`${entry.startDate} — ${entry.endDate}`)}  ${muted(entry.location)}`,
-			...wrapIndented(entry.summary).map((line) => `  ${color.white(line)}`),
+			`${color.yellow(entry.id.padEnd(idWidth))}  ${strong(entry.name)}`,
+			`  ${color.dim(period(entry))}  ${muted(entry.location)}`,
+			...wrapIndented(entry.summary, color.white),
 		],
 	});
 }
 
-export function showEducation(id: string): string[] | null {
-	const entry = findEducation(id);
-
-	if (!entry) {
-		return null;
-	}
-
-	const lines = [
+function renderEducation(entry: EducationEntry): string[] {
+	return [
 		heading(`Education · ${entry.name}`),
 		'',
 		`${label('ID:')}    ${accent(entry.id)}`,
-		`${label('When:')}  ${color.yellow(`${entry.startDate} — ${entry.endDate}`)}`,
+		`${label('When:')}  ${color.yellow(period(entry))}`,
 		`${label('Where:')} ${muted(entry.location)}`,
 		'',
+		...entry.description.flatMap((paragraph) => [...wrapStyled(paragraph, color.white), '']),
 	];
+}
 
-	for (const paragraph of entry.description) {
-		lines.push(...wrapText(paragraph).map((line) => color.white(line)));
-		lines.push('');
-	}
-
-	return lines;
+export function showEducation(id: string): string[] | null {
+	const entry = findEducation(id);
+	return entry ? renderEducation(entry) : null;
 }

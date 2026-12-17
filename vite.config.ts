@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite';
-import solidPlugin from 'vite-plugin-solid';
-import viteCompression from 'vite-plugin-compression';
 import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from 'vite';
+import viteCompression from 'vite-plugin-compression';
+import solidPlugin from 'vite-plugin-solid';
 
 export default defineConfig({
 	plugins: [

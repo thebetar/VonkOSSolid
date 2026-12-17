@@ -1,8 +1,8 @@
 import {
 	COMMAND_HELP,
-	findCommandHelp,
 	type CommandHelpEntry,
 	type CommandUsage,
+	findCommandHelp,
 } from '@/data/command-help';
 import {
 	accent,
@@ -12,128 +12,107 @@ import {
 	isNarrowTerminal,
 	muted,
 	NARROW_WRAP_WIDTH,
-	wrapText,
+	wrapStyled,
 } from '@/lib/ansi';
 import { fail, ok } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
 
-export function isHelpArg(value: string | undefined): boolean {
-	if (!value) {
-		return false;
-	}
+const HELP_ARGS = new Set(['help', '-h', '--help', '?']);
 
-	const normalized = value.toLowerCase();
-	return (
-		normalized === 'help' || normalized === '-h' || normalized === '--help' || normalized === '?'
-	);
+/** Descriptions line up in this column (wider terminals only; narrow ones stack them). */
+const DESCRIPTION_COLUMN = NARROW_WRAP_WIDTH;
+
+interface HelpRow {
+	command: string;
+	description: string;
+	alias?: string;
+	args?: string;
 }
 
-/** Help row: yellow command, magenta `(alias)`, then args. */
-export function formatHelpRow(
-	command: string,
-	alias: string,
-	args: string,
-	description: string,
-): string[] {
-	const aliasText = alias ? `(${alias})` : '';
+export function isHelpArg(value: string | undefined): boolean {
+	return value !== undefined && HELP_ARGS.has(value.toLowerCase());
+}
+
+/** Help row: yellow command, magenta `(alias)`, args, then the description. */
+function formatHelpRow({ command, description, alias = '', args = '' }: HelpRow): string[] {
 	const argsPart = args ? `  ${args}` : '';
+	const aliasText = alias ? `(${alias})` : '';
 	const visible = alias ? `${command} ${aliasText}${argsPart}` : `${command}${argsPart}`;
+	const styledAlias = alias ? ` ${color.magenta(aliasText)}` : '';
+	const commandLine = `  ${color.yellow(command)}${styledAlias}${argsPart}`;
 
-	let commandLine = `  ${color.yellow(command)}${argsPart}`;
-
-	if (alias) {
-		commandLine = `  ${color.yellow(command)} ${color.magenta(aliasText)}${argsPart}`;
-	}
-
-	const tooNarrow = isNarrowTerminal();
 	const tooLong = visible.length + 4 + description.length > getWrapWidth();
-
-	if (tooNarrow || tooLong) {
+	if (isNarrowTerminal() || tooLong) {
 		return [commandLine, muted(`    ${description}`)];
 	}
 
-	const pad = ' '.repeat(Math.max(2, NARROW_WRAP_WIDTH - visible.length));
+	const pad = ' '.repeat(Math.max(2, DESCRIPTION_COLUMN - visible.length));
 	return [`${commandLine}${pad}${muted(description)}`];
 }
 
 /** Short form shown in parentheses on the command list, e.g. `sc` for scripts. */
 function shorthandAlias(aliases: string[]): string {
-	if (aliases.length === 0) {
-		return '';
-	}
-
-	let shortest = aliases[0];
-
-	for (const alias of aliases) {
-		if (alias.length < shortest.length) {
-			shortest = alias;
-		}
-	}
-
-	return shortest;
+	return aliases.reduce(
+		(shortest, alias) => (alias.length < shortest.length ? alias : shortest),
+		aliases[0] ?? '',
+	);
 }
 
 export function commandSummaryLines(): string[] {
 	return COMMAND_HELP.flatMap((entry) =>
-		formatHelpRow(entry.name, shorthandAlias(entry.aliases), '', entry.summary),
+		formatHelpRow({
+			command: entry.name,
+			alias: shorthandAlias(entry.aliases),
+			description: entry.summary,
+		}),
 	);
 }
 
-function usageRows(name: string, rows: CommandUsage[]): string[] {
-	return rows.flatMap((row) => formatHelpRow(name, '', row.args, row.description));
+function usageRows(command: string, rows: CommandUsage[]): string[] {
+	return rows.flatMap(({ args, description }) => formatHelpRow({ command, args, description }));
+}
+
+function section(title: string, lines: string[]): string[] {
+	return lines.length > 0 ? ['', color.brightCyan(title), ...lines] : [];
 }
 
 function renderCommandHelp(entry: CommandHelpEntry): string[] {
-	const lines = [heading(`Help · ${entry.name}`)];
+	const { name, aliases, options = [], examples, notes = [] } = entry;
+	const helpRow =
+		name === 'help'
+			? []
+			: formatHelpRow({ command: name, args: 'help', description: 'This message' });
 
-	if (entry.aliases.length > 0) {
-		lines.push(muted(`Alias: ${entry.aliases.join(', ')}`));
-	}
-
-	lines.push(
+	return [
+		heading(`Help · ${name}`),
+		...(aliases.length > 0 ? [muted(`Alias: ${aliases.join(', ')}`)] : []),
 		'',
-		...wrapText(entry.about).map((line) => color.white(line)),
+		...wrapStyled(entry.about, color.white),
 		'',
 		color.brightCyan('Usage'),
-		...usageRows(entry.name, entry.usage),
-		...(entry.name === 'help' ? [] : formatHelpRow(entry.name, '', 'help', 'This message')),
-	);
-
-	if (entry.options && entry.options.length > 0) {
-		lines.push('', color.brightCyan('Options'));
-		for (const option of entry.options) {
-			lines.push(...formatHelpRow(option.args, '', '', option.description));
-		}
-	}
-
-	if (entry.examples.length > 0) {
-		lines.push('', color.brightCyan('Examples'));
-		for (const example of entry.examples) {
-			lines.push(`  ${accent(example)}`);
-		}
-	}
-
-	if (entry.notes && entry.notes.length > 0) {
-		lines.push('');
-		for (const note of entry.notes) {
-			lines.push(...wrapText(note).map((line) => muted(line)));
-		}
-	}
-
-	lines.push('');
-	return lines;
+		...usageRows(name, entry.usage),
+		...helpRow,
+		...section(
+			'Options',
+			options.flatMap((option) =>
+				formatHelpRow({ command: option.args, description: option.description }),
+			),
+		),
+		...section(
+			'Examples',
+			examples.map((example) => `  ${accent(example)}`),
+		),
+		...(notes.length > 0 ? ['', ...notes.flatMap((note) => wrapStyled(note, muted))] : []),
+		'',
+	];
 }
 
-export function getCommandHelp(query: string): string[] | null {
-	const entry = findCommandHelp(query);
-	return entry ? renderCommandHelp(entry) : null;
-}
-
+/** Help page for one command (by name or alias), or an error for unknown commands. */
 export function commandHelpResult(query: string): CommandResult {
-	const lines = getCommandHelp(query);
-	if (!lines) {
+	const entry = findCommandHelp(query);
+	if (!entry) {
 		return fail(`Unknown command: ${query}`, 'Type help for available commands.');
 	}
 
-	return ok(lines);
+	return ok(renderCommandHelp(entry));
 }

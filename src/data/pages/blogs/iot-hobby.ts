@@ -9,6 +9,15 @@ const blog: BlogEntry = {
 		'Over the last months I have been getting more and more interested in creating all kinds of IoT projects. It started with a christmas decoration last christmas but has turned into a full hobby. Home automations are already being built which will hopefully make life easier and more fun!',
 	date: '2025-07-05',
 	link: 'https://vonkprogramming.nl/blogs/iot-hobby',
+	images: [
+		'/assets/images/blogs/iot-hobby/aliexpress-order.png',
+		'/assets/images/blogs/iot-hobby/led-circuit.png',
+		'/assets/images/blogs/iot-hobby/led-code.png',
+		'/assets/images/blogs/iot-hobby/full-circuit.png',
+		'/assets/images/blogs/iot-hobby/full-code.png',
+		'/assets/images/blogs/iot-hobby/final-project.webp',
+		'/assets/images/blogs/iot-hobby/dashboard.webp',
+	],
 	content: `
 Lately, I’ve been diving into all kinds of projects using
   microcontrollers. These are small boards with a processor and

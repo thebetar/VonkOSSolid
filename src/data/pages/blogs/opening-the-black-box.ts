@@ -9,6 +9,11 @@ const blog: BlogEntry = {
 		"Understanding concepts like TCP, messaging queues, and encryption on a conceptual level is often enough for day-to-day work. But once you try to recreate them yourself, you quickly realise how much more ingenious these tools really are. In this blog, I share what I've learned by opening the black box and building my own versions of the fundamentals we use every day.",
 	date: '2026-07-30',
 	link: 'https://vonkprogramming.nl/blogs/opening-the-black-box',
+	images: [
+		'/assets/images/blogs/black-box/open-black-box.webp',
+		'/assets/images/blogs/black-box/vonk-utils-github.webp',
+		'/assets/images/blogs/black-box/top10-languages-over-time.webp',
+	],
 	content: `
 [Image: Opening the Black Box]
 

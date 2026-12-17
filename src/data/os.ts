@@ -1,15 +1,10 @@
-import { accent, color, muted, wrapText } from '@/lib/ansi';
+import { accent, color, heading, muted, wrapStyled } from '@/lib/ansi';
 import { commandSummaryLines } from '@/lib/commands/help';
 
-export interface OsConfig {
-	osName: string;
-	promptUser: string;
-}
-
-export const os: OsConfig = {
+export const os = {
 	osName: 'VonkOS',
 	promptUser: 'guest',
-};
+} as const;
 
 export function getPrompt(): string {
 	return `${color.brightGreen(`${os.promptUser}@${os.osName}`)}${color.brightBlue(':~$')} `;
@@ -29,29 +24,12 @@ function tipLines(): string[] {
 	];
 }
 
-function introLines(): string[] {
-	return [
-		color.bold(color.brightGreen(`Welcome to ${os.osName}`)),
-		'',
-		...wrapText("This is Lars Vonk's portfolio website, presented as a terminal interface.").map(
-			(line) => color.white(line),
-		),
-		...wrapText('Use the commands below, or help <command> for usage.').map((line) =>
-			color.white(line),
-		),
-		'',
-		color.brightCyan('Commands:'),
-	];
-}
-
 /** Full command index (one line each). Details live on help <command>. */
 export function getHelpText(): string[] {
 	return [
-		color.bold(color.brightGreen('Help')),
+		heading('Help'),
 		'',
-		...wrapText('Type help <command> for usage, options, and examples.').map((line) =>
-			color.white(line),
-		),
+		...wrapStyled('Type help <command> for usage, options, and examples.', color.white),
 		'',
 		color.brightCyan('Commands:'),
 		...commandSummaryLines(),
@@ -63,5 +41,19 @@ export function getHelpText(): string[] {
 
 /** Start screen: same command list on phone and desktop. */
 export function getWelcomeText(): string[] {
-	return [...introLines(), ...commandSummaryLines(), '', ...tipLines(), ''];
+	return [
+		heading(`Welcome to ${os.osName}`),
+		'',
+		...wrapStyled(
+			"This is Lars Vonk's portfolio website, presented as a terminal interface.",
+			color.white,
+		),
+		...wrapStyled('Use the commands below, or help <command> for usage.', color.white),
+		'',
+		color.brightCyan('Commands:'),
+		...commandSummaryLines(),
+		'',
+		...tipLines(),
+		'',
+	];
 }

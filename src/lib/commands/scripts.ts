@@ -5,12 +5,22 @@ import { append, fail, ok } from '@/lib/commands/helpers';
 import { runSubcommands } from '@/lib/commands/subcommands';
 import type { CommandResult } from '@/lib/commands/types';
 
-const namedScripts = new Map<string, string>();
+const EXIT_COMMANDS = new Set(['.exit', 'exit']);
 
 interface ReplState {
 	lines: string[];
+	/** Named script being edited; its source is saved after every successful line. */
 	name: string | null;
 }
+
+interface EvalOutcome {
+	logs: string[];
+	result?: unknown;
+	error?: string;
+}
+
+/** Named scripts live for the browser session only. */
+const namedScripts = new Map<string, string>();
 
 let repl: ReplState | null = null;
 
@@ -36,8 +46,7 @@ function formatValue(value: unknown): string {
 	}
 
 	try {
-		const json = JSON.stringify(value);
-		return json === undefined ? String(value) : json;
+		return JSON.stringify(value) ?? String(value);
 	} catch {
 		return String(value);
 	}
@@ -48,22 +57,16 @@ function formatLogArgs(args: unknown[]): string {
 }
 
 function replBanner(name: string | null, loaded: string[]): string[] {
-	const lines = [heading('Scripts'), '', muted('Leave with .exit or Ctrl+C')];
-
-	if (name) {
-		lines.push(muted(`Script: ${name}`));
-	}
-
-	if (loaded.length > 0) {
-		lines.push('', muted('Loaded:'));
-
-		for (const line of loaded) {
-			lines.push(muted(`  ${line}`));
-		}
-	}
-
-	lines.push('');
-	return lines;
+	return [
+		heading('Scripts'),
+		'',
+		muted('Leave with .exit or Ctrl+C'),
+		...(name ? [muted(`Script: ${name}`)] : []),
+		...(loaded.length > 0
+			? ['', muted('Loaded:'), ...loaded.map((line) => muted(`  ${line}`))]
+			: []),
+		'',
+	];
 }
 
 function startRepl(name: string | null, initial: string[]): CommandResult {
@@ -74,13 +77,13 @@ function startRepl(name: string | null, initial: string[]): CommandResult {
 /**
  * Re-eval prior lines without capturing their logs, then eval the next line
  * with console.log captured. Direct eval can flip `__vonkReplCaptureLogs`.
+ *
+ * Note: the evaluated code shares this function's scope, so keep local names stable.
  */
-function runReplEval(
-	prior: string,
-	next: string,
-): { logs: string[]; result?: unknown; error?: string } {
+function runReplEval(prior: string, next: string): EvalOutcome {
 	const logs: string[] = [];
 	const nativeLog = console.log;
+	// biome-ignore lint/style/useConst: reassigned by the eval'd source below.
 	let __vonkReplCaptureLogs = prior.length === 0;
 
 	console.log = (...args: unknown[]) => {
@@ -98,7 +101,7 @@ function runReplEval(
 			source = `${prior}\n;__vonkReplCaptureLogs = true;\n${next}`;
 		}
 
-		// eslint-disable-next-line no-eval -- intentional JS REPL
+		// biome-ignore lint/security/noGlobalEval: this is an intentional JavaScript REPL.
 		const result = eval(source);
 
 		return { result, logs };
@@ -110,6 +113,13 @@ function runReplEval(
 	}
 }
 
+function evalOutputLines({ logs, result, error: evalError }: EvalOutcome): string[] {
+	const logLines = logs.map((entry) => color.white(entry));
+	const last = evalError ? error(evalError) : color.white(formatValue(result));
+	return [...logLines, last];
+}
+
+/** Evaluate one line typed into the active REPL. */
 export function evalScriptsLine(line: string): CommandResult {
 	if (!repl) {
 		return fail('Scripts is not active');
@@ -117,7 +127,7 @@ export function evalScriptsLine(line: string): CommandResult {
 
 	const trimmed = line.trim();
 
-	if (trimmed === '.exit' || trimmed === 'exit') {
+	if (EXIT_COMMANDS.has(trimmed)) {
 		exitScriptsRepl();
 		return commandHelpResult('scripts');
 	}
@@ -126,54 +136,29 @@ export function evalScriptsLine(line: string): CommandResult {
 		return append([]);
 	}
 
-	repl.lines.push(line);
+	const outcome = runReplEval(repl.lines.join('\n'), line);
 
-	const prior = repl.lines.slice(0, -1).join('\n');
-	const next = repl.lines[repl.lines.length - 1];
+	// Lines that throw are dropped so they are not replayed with the next line.
+	if (!outcome.error) {
+		repl.lines.push(line);
 
-	const { result, logs, error: evalError } = runReplEval(prior, next);
-	const output = evalOutputLines(logs, result, evalError);
-
-	if (evalError) {
-		repl.lines.pop();
-		return append(output);
+		if (repl.name) {
+			namedScripts.set(repl.name, repl.lines.join('\n'));
+		}
 	}
 
-	if (repl.name) {
-		namedScripts.set(repl.name, repl.lines.join('\n'));
-	}
-
-	return append(output);
-}
-
-function evalOutputLines(
-	logs: string[],
-	result: unknown | undefined,
-	evalError: string | undefined,
-): string[] {
-	const logLines = logs.map((entry) => color.white(entry));
-
-	if (evalError) {
-		return [...logLines, error(evalError)];
-	}
-
-	return [...logLines, color.white(formatValue(result))];
+	return append(evalOutputLines(outcome));
 }
 
 export function scriptsCommand(args: string[]): Promise<CommandResult> {
-	return runSubcommands(
-		'scripts',
-		args,
-		{
-			repl: () => startRepl(null, []),
-			list: () => listScripts(),
-			create: (rest) => createScript(rest[0]),
-			update: (rest) => updateScript(rest[0]),
-			delete: (rest) => deleteScript(rest[0]),
-			run: (rest) => runScript(rest[0]),
-		},
-		{ defaultSub: 'repl' },
-	);
+	return runSubcommands('scripts', args, {
+		repl: () => startRepl(null, []),
+		list: () => listScripts(),
+		create: (rest) => createScript(rest[0]),
+		update: (rest) => updateScript(rest[0]),
+		delete: (rest) => deleteScript(rest[0]),
+		run: (rest) => runScript(rest[0]),
+	});
 }
 
 function listScripts(): CommandResult {
@@ -189,22 +174,29 @@ function listScripts(): CommandResult {
 	const lines = [heading('Scripts'), ''];
 
 	for (const [name, code] of namedScripts) {
-		lines.push(color.yellow(name));
-
-		if (code) {
-			for (const sourceLine of code.split('\n')) {
-				lines.push(muted(`  ${sourceLine}`));
-			}
-		} else {
-			lines.push(muted('  (empty)'));
-		}
-
-		lines.push('');
+		const sourceLines = code ? code.split('\n').map((line) => `  ${line}`) : ['  (empty)'];
+		lines.push(color.yellow(name), ...sourceLines.map((line) => muted(line)), '');
 	}
 
 	lines.push(muted('Run one: scripts run <name>'));
 
 	return ok(lines);
+}
+
+type ScriptLookup = { name: string; code: string } | { error: CommandResult };
+
+/** Find a named script for `scripts <action> <name>`, or explain why it cannot be used. */
+function lookupScript(action: string, name: string | undefined): ScriptLookup {
+	if (!name) {
+		return { error: fail(`Usage: scripts ${action} <name>`) };
+	}
+
+	const code = namedScripts.get(name);
+	if (code === undefined) {
+		return { error: fail(`Script not found: ${name}`, 'Try: scripts list') };
+	}
+
+	return { name, code };
 }
 
 function createScript(name: string | undefined): CommandResult {
@@ -221,60 +213,44 @@ function createScript(name: string | undefined): CommandResult {
 }
 
 function updateScript(name: string | undefined): CommandResult {
-	if (!name) {
-		return fail('Usage: scripts update <name>');
+	const script = lookupScript('update', name);
+	if ('error' in script) {
+		return script.error;
 	}
 
-	const code = namedScripts.get(name);
-
-	if (code === undefined) {
-		return fail(`Script not found: ${name}`, 'Try: scripts list');
-	}
-
-	const initial = code.length > 0 ? code.split('\n') : [];
-	return startRepl(name, initial);
+	return startRepl(script.name, script.code ? script.code.split('\n') : []);
 }
 
 function deleteScript(name: string | undefined): CommandResult {
-	if (!name) {
-		return fail('Usage: scripts delete <name>');
+	const script = lookupScript('delete', name);
+	if ('error' in script) {
+		return script.error;
 	}
 
-	if (!namedScripts.has(name)) {
-		return fail(`Script not found: ${name}`, 'Try: scripts list');
-	}
-
-	namedScripts.delete(name);
-	return ok([`Deleted script: ${name}`]);
+	namedScripts.delete(script.name);
+	return ok([`Deleted script: ${script.name}`]);
 }
 
 function runScript(name: string | undefined): CommandResult {
-	if (!name) {
-		return fail('Usage: scripts run <name>');
+	const script = lookupScript('run', name);
+	if ('error' in script) {
+		return script.error;
 	}
 
-	const code = namedScripts.get(name);
-
-	if (code === undefined) {
-		return fail(`Script not found: ${name}`, 'Try: scripts list');
-	}
-
-	const sourceLines = code.split('\n');
-	const out = [heading('Scripts'), '', muted(`Running: ${name}`), ''];
+	const out = [heading('Scripts'), '', muted(`Running: ${script.name}`), ''];
 	const executed: string[] = [];
 
-	for (const sourceLine of sourceLines) {
+	for (const sourceLine of script.code.split('\n')) {
 		if (!sourceLine.trim()) {
 			continue;
 		}
 
 		out.push(`${getScriptsPrompt()}${sourceLine}`);
 
-		const prior = executed.join('\n');
-		const { result, logs, error: evalError } = runReplEval(prior, sourceLine);
-		out.push(...evalOutputLines(logs, result, evalError));
+		const outcome = runReplEval(executed.join('\n'), sourceLine);
+		out.push(...evalOutputLines(outcome));
 
-		if (evalError) {
+		if (outcome.error) {
 			return ok(out, 'bottom');
 		}
 

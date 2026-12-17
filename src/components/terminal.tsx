@@ -1,14 +1,12 @@
 import { onCleanup, onMount } from 'solid-js';
-import { Terminal as AppTerminal } from '@/lib/terminal';
+import { TerminalSession } from '@/lib/terminal';
 
-export default function Terminal() {
+export function Terminal() {
 	let screenElement!: HTMLDivElement;
 
 	onMount(() => {
-		const terminal = new AppTerminal({
-			screen: screenElement,
-		});
-		onCleanup(() => terminal.dispose());
+		const session = new TerminalSession({ screen: screenElement });
+		onCleanup(() => session.dispose());
 	});
 
 	return (

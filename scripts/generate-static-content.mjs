@@ -56,7 +56,7 @@ function readQuoted(source, start) {
 }
 
 function field(block, name) {
-	const match = block.match(new RegExp(`${name}:\\s*(?:clean\\(\\s*)?`));
+	const match = block.match(new RegExp(`${name}:\\s*(?:collapseWhitespace\\(\\s*)?`));
 	if (!match || match.index === undefined) {
 		return '';
 	}

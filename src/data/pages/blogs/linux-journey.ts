@@ -9,6 +9,12 @@ const blog: BlogEntry = {
 		'In this blog post, I will share my journey of switching from Windows to Linux, the challenges I faced, and the benefits I have experienced since making the switch.',
 	date: '2025-06-06',
 	link: 'https://vonkprogramming.nl/blogs/linux-journey',
+	images: [
+		'https://news.microsoft.com/wp-content/uploads/prod/sites/58/2021/10/Wondows-11-Start.jpg',
+		'https://upload.wikimedia.org/wikipedia/commons/f/f4/Ubuntu_25.04_Plucky_Puffin_Desktop_English.png',
+		'https://regolith-desktop.com/images/v-tour/regolith-empty.png',
+		'https://512pixels.net/wp-content/uploads/2020/11/Big-Sur-About-This-Mac-scaled-1.jpg',
+	],
 	content: `
 I've used many different operating systems over the years. In the
 good old days, I started with the beloved
