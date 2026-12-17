@@ -1,111 +1,79 @@
-# AGENTS.md — VonkProgramming (SolidJS)
+# AGENTS.md — VonkOS
+
+Lars Vonk's portfolio rendered as an interactive terminal. See `README.md` for scripts and setup.
 
 ## Stack
 
-- **Frontend**: SolidJS 1.9, Solid Router, Solid Meta
-- **Styling**: Tailwind CSS 4 with PostCSS, dark mode via `[data-theme="dark"]`
-- **Build**: Vite 6 with gzip/brotli compression and terser minification
-- **Backend**: PHP 8.2 with PDO/MySQL, Apache (Docker)
-- **Lint**: ESLint 9 with `eslint-plugin-solid`
-- **Path alias**: `@/` → `./src`
+- **App**: SolidJS 1.9 (one component), xterm.js 6 with the fit and image addons, `@solidjs/meta`
+- **Language**: TypeScript (strict, `noUnusedLocals`, `noUnusedParameters`)
+- **Build**: Vite 6, terser, gzip/brotli compression; `@/` → `./src`
+- **Lint/format**: Biome (`biome.json`)
+- **Backend**: PHP 8.2 endpoints in `public/scripts/` (blog views, subscriptions) behind Apache
 
-## Architecture Rules
+## Layout
 
-### File Size & Splitting
+- `src/lib/terminal.ts` — `TerminalSession`: xterm setup, line input, prompt, images, resize
+  replay, cookie prompt on boot, URL sync. It owns the xterm instance.
+- `src/lib/commands/` — `catalog.ts` (names, aliases, kind), `index.ts` (`runCommand` dispatch),
+  one file per command, shared `helpers.ts`, `subcommands.ts`, `collection.ts`.
+- `src/lib/routes.ts` — `pathToCommand` / `commandToPath`. Every shareable page maps both ways.
+- `src/lib/` — helpers: `ansi.ts` (styles, wrapping), `markdown.ts`, `paginate.ts`,
+  `line-input.ts`, `terminal-image.ts`, `consent.ts`, `blog-stats.ts`, `viewport.ts`.
+- `src/data/` — content plus its renderers: `os.ts`, `command-help.ts`, `resume.ts`, `pages/`.
+- `src/data/pages/blogs/` — one file per post (default export `BlogEntry`), loaded with
+  `import.meta.glob`.
+- `scripts/` — build-time generators for `public/sitemap.xml` and the no-JS fallback in `index.html`.
 
-- **Max ~120 lines per component file.** If a component exceeds this, extract sub-components.
-- **One component per file.** No multiple component definitions in a single file.
-- Split by feature into folders: `components/general/`, `components/blogs/`, `components/homepage/`, etc.
-- Pages are thin wrappers — data lookup + `<Layout slot={template} />`. Keep logic in components.
-- Data files live in `src/data/` and export named `const` arrays/objects. No default exports for data.
+## Command architecture
 
-### No Deep Nesting
+1. `COMMAND_CATALOG` declares the command (name, aliases, `page` | `collection` | `custom`).
+2. A handler in `src/lib/commands/index.ts` takes the arguments and returns a `CommandResult`:
+   `ok(lines)` replaces the screen, `fail(message, hint)` shows an error, `append(lines)` adds
+   output below (REPL only). Async handlers are fine.
+3. Help text lives in `src/data/command-help.ts`; `<command> help` and `help <command>` render it.
+   Subcommand-style commands use `runSubcommands`; browsable lists use `collectionCommand`.
+4. Shareable commands get a mapping in `routes.ts` in both directions.
 
-- **Max 2 levels of JSX nesting inside a return.** Extract deeper structures into their own component.
-- Use early returns and guard clauses instead of nested `if/else`.
-- Prefer ternaries for simple conditional rendering. Use SolidJS `<Show>` for complex conditional blocks.
-- Avoid callback nesting beyond 2 levels — extract named functions.
+## Output conventions
 
-### Component Conventions
+- Commands return arrays of strings; never write to the terminal from a command.
+- Style text with the helpers in `src/lib/ansi.ts` (`heading`, `label`, `muted`, `accent`,
+  `strong`, `error`, `success`, `link`, `color.*`). Do not hand-write escape codes elsewhere.
+- Wrap prose with `wrapStyled(text, style)` or `wrapIndented(text, style, indent)`. Wrapping
+  follows the live terminal width (`getWrapWidth()`); use `isNarrowTerminal()` for phone layouts.
+- Output is part of the product: changing wording, spacing or colours is a visible change.
+  Keep it stable unless the change is intended.
 
-- `export default function ComponentName({ prop1, prop2 }) {}` — always default export, always function declaration.
-- Destructure props in the function signature with defaults where applicable: `({ short = false })`.
-- Use `createSignal` for local state. Use `createEffect` with `onCleanup` for side effects.
-- Render lists with `<For each={array}>{item => JSX}</For>` — never `.map()`.
-- Props down, events up. Use callback props (`handleClose`) for child-to-parent communication.
+## Data conventions
 
-### Naming
+- Content is plain data (`export const experience = [...]`, `export default blog`) next to the
+  function that renders it. Keep text content as-is unless asked to edit it.
+- The build scripts parse data files with regexes: keep `export const experience|projects|education|skills`
+  arrays, and `slug`, `title`, `description`, `date` (and `collapseWhitespace(...)` descriptions)
+  as string literals.
+- Blog images go in the post's `images` array, in the order of its `[Image: …]` placeholders.
 
-| Category            | Convention       | Example          |
-| ------------------- | ---------------- | ---------------- |
-| Component files     | PascalCase.jsx   | `BlogPost.jsx`   |
-| Data files          | lowercase.jsx    | `blogs.jsx`      |
-| Components          | PascalCase       | `ExperienceCard` |
-| Functions/variables | camelCase        | `fetchBlogStats` |
-| CSS classes         | lowercase-hyphen | `blog-post`      |
+## Code style
 
-### Imports
+- Biome formats everything: tabs, single quotes, 100 columns. Run `npm run format`.
+- Small named functions, early returns, lookup tables over long `if` chains, no dead code.
+- Named exports (except blog posts, which default-export their entry).
+- `@/` imports across folders; `./x` only within the same folder.
+- `// biome-ignore <rule>: <reason>` only for intentional exceptions (e.g. the REPL's `eval`).
 
-- Always use the `@/` alias for imports from `src/`: `import Hero from '@/components/homepage/Hero'`.
-- No relative imports like `../../`. Only exception: imports within the same folder.
-- Group imports: solid-js primitives → third-party → `@/data` → `@/components` → local.
+## Quality gates
 
-### Tailwind CSS
+Run before every commit; CI runs the same on push to `master`, then deploys:
 
-- Use array `.join(' ')` pattern for multi-line class lists.
-- Conditional classes via ternary inside the array: `condition ? 'class' : ''`.
-- Mobile-first responsive design with `md:`, `lg:` prefixes.
-- Dark mode with `dark:` prefix (resolved via `data-theme` attribute).
-- Custom theme colors: `dark` (#111111), `light` (#FFFFFF), `blue` (#33d2ff).
+- `npm run lint` — zero errors and warnings
+- `npm run typecheck`
+- `npm run build` — must leave `index.html` unchanged unless content changed
+  (revert the date-only churn in `public/sitemap.xml`)
+- `npm audit` — no vulnerabilities
 
-### Icons
+## Do not
 
-- All SVG icons live in `src/components/Icons.jsx` as named exports.
-- Icon components accept `{ width, height, color }` with defaults via `||`.
-- Add new icons to `Icons.jsx` — do not inline SVGs in components.
-
-## Data Patterns
-
-- Blog/experience/project data: array of objects in `src/data/*.jsx`.
-- Content field uses JSX, not strings.
-- Featured subsets in separate `featured-*.jsx` files.
-- Centralized config (name, socials, routes) in `src/data/info.jsx`.
-
-## Routing
-
-- All routes defined as a centralized array in `src/index.jsx`.
-- Eager import for `HomePage`. Lazy import (`lazy(() => import(...))`) for all other pages.
-- Dynamic routes use `:id` param. Catch-all `*` maps to `NotFoundPage`.
-
-## SEO & Accessibility
-
-- Every page sets `<Title>` and `<Meta>` via `@solidjs/meta`.
-- Blog posts include Open Graph, Twitter Card, and JSON-LD structured data.
-- Use semantic HTML: `<header>`, `<main>`, `<article>`, `<section>`, `<nav>`.
-- All interactive elements must have `aria-label`.
-
-## PHP Backend
-
-- JSON API endpoints in `public/scripts/`.
-- Input via `json_decode(file_get_contents('php://input'))`.
-- Sanitize all input: `htmlspecialchars(trim($str), ENT_QUOTES, 'UTF-8')`.
-- Validate emails with `filter_var($email, FILTER_VALIDATE_EMAIL)`.
-- Database queries use PDO prepared statements with named bindings — no string interpolation in SQL.
-- Return proper HTTP status codes. Set `Content-Type: application/json`.
-
-## Quality Gates
-
-- Run `pnpm lint` (ESLint with solid plugin) before every commit. Zero warnings allowed.
-- Run `pnpm audit` to check for vulnerable dependencies. No high/critical vulnerabilities.
-- `pnpm build` must succeed with no errors. Console statements are stripped by terser.
-- Docker build (`docker compose up --build`) must complete without errors.
-
-## Do Not
-
-- Do not add `console.log` — terser strips them in production, but they clutter dev output.
-- Do not use `.map()` for rendering lists — use `<For>`.
-- Do not create `index.js` barrel files or re-export modules.
-- Do not add TypeScript — this project uses JSX with jsconfig.json.
-- Do not install new dependencies without explicit approval.
-- Do not use inline styles — use Tailwind classes.
-- Do not use `var` — use `const` by default, `let` only when reassignment is needed.
+- Add dependencies without explicit approval. npm is the only package manager.
+- Add `console.log` (the scripts REPL captures it on purpose; nothing else should log).
+- Change command output or URL mappings as a side effect of a refactor.
+- Edit `dist/`, `.env` or the deploy steps of the workflow.
