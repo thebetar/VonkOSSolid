@@ -38,6 +38,8 @@ const COMMAND_CATALOG = [
 	{ name: 'whoami', aliases: [], kind: 'shell' },
 	{ name: 'neofetch', aliases: [], kind: 'shell' },
 	{ name: 'gui', aliases: ['startx'], kind: 'shell' },
+	{ name: 'theme', aliases: [], kind: 'shell' },
+	{ name: 'crt', aliases: [], kind: 'shell' },
 	{ name: 'reboot', aliases: [], kind: 'shell' },
 ] as const satisfies readonly CommandCatalogEntry[];
 

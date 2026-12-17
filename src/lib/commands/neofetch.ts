@@ -8,7 +8,9 @@ import { SkillType } from '@/data/pages/skills.type';
 import { color, colorSwatches, getWrapWidth, label, muted, visibleLength } from '@/lib/ansi';
 import { ok } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
+import { isTerminalFontLoaded, TERMINAL_FONT_NAME } from '@/lib/font';
 import { getTerminalSize } from '@/lib/terminal-size';
+import { getThemeName, isCrtEnabled } from '@/lib/theme';
 
 /** A spark ("vonk" in Dutch), in plain ASCII so every font draws it the same. */
 const LOGO = [
@@ -62,6 +64,8 @@ function infoLines(): string[] {
 		['Packages', `${blogs.length} blogs, ${projects.length} projects`],
 		['Languages', topLanguages()],
 		['Resolution', `${cols}x${rows}`],
+		['Theme', `${getThemeName()}${isCrtEnabled() ? ' (CRT)' : ''}`],
+		['Font', isTerminalFontLoaded() ? TERMINAL_FONT_NAME : 'system monospace'],
 	];
 
 	return [

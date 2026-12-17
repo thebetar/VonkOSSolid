@@ -20,6 +20,7 @@ import { scriptsCommand } from '@/lib/commands/scripts';
 import { skillsCommand } from '@/lib/commands/skills';
 import { subscribeCommand } from '@/lib/commands/subscribe';
 import { clearCommand, guiCommand, rebootCommand, whoamiCommand } from '@/lib/commands/system';
+import { crtCommand, themeCommand } from '@/lib/commands/theme';
 import type { CommandResult } from '@/lib/commands/types';
 
 export type { CommandResult, ScrollTarget } from '@/lib/commands/types';
@@ -83,6 +84,8 @@ const handlers: Record<CommandName, CommandHandler> = {
 	whoami: withHelp('whoami', whoamiCommand),
 	neofetch: withHelp('neofetch', neofetchCommand),
 	gui: withHelp('gui', guiCommand),
+	theme: withHelp('theme', themeCommand),
+	crt: withHelp('crt', crtCommand),
 	reboot: withHelp('reboot', rebootCommand),
 };
 

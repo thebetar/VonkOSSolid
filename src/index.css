@@ -1,5 +1,27 @@
 /* biome-ignore-all lint/complexity/noImportantStyles: xterm sizes its elements with inline styles, which only !important can override. */
 
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("/assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("/assets/fonts/IBMPlexMono-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Set from src/lib/theme.ts when the theme changes. */
+:root {
+	--terminal-bg: #0b0f14;
+	--crt-glow: transparent;
+}
+
 *,
 *::before,
 *::after {
@@ -18,7 +40,7 @@ body,
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
-	background: #0b0f14;
+	background: var(--terminal-bg);
 	overscroll-behavior: none;
 }
 
@@ -29,7 +51,8 @@ body,
 	max-height: 100dvh;
 	padding: 0.75rem 1rem 0.5rem;
 	box-sizing: border-box;
-	background: #0b0f14;
+	background: var(--terminal-bg);
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -77,6 +100,12 @@ body,
 	}
 }
 
+/* xterm draws a dashed underline under every OSC 8 link; keep it as a faint hint. */
+.terminal-screen .xterm-rows .xterm-underline-5 {
+	text-decoration-color: color-mix(in srgb, currentColor 25%, transparent);
+	text-underline-offset: 3px;
+}
+
 .xterm .xterm-screen canvas.xterm-image-layer {
 	background: transparent !important;
 }
@@ -91,7 +120,71 @@ body,
 	height: 100%;
 	object-fit: contain;
 	object-position: left center;
-	background: #0b0f14;
+	background: var(--terminal-bg);
 	pointer-events: auto;
 	cursor: pointer;
+}
+
+/*
+ * CRT effect (`crt on`): scanlines and a vignette drawn over the terminal, glowing text and a
+ * faint flicker. The overlays ignore the pointer, so clicks, taps, selection and scrolling go
+ * to the terminal underneath; they stay light enough to keep images readable.
+ */
+[data-crt="on"] .terminal-root::before,
+[data-crt="on"] .terminal-root::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 20;
+}
+
+[data-crt="on"] .terminal-root::before {
+	background: repeating-linear-gradient(
+		to bottom,
+		rgb(0 0 0 / 0%) 0,
+		rgb(0 0 0 / 0%) 2px,
+		rgb(0 0 0 / 22%) 2px,
+		rgb(0 0 0 / 22%) 3px
+	);
+	animation: crt-flicker 6s infinite steps(1, end);
+}
+
+[data-crt="on"] .terminal-root::after {
+	background: radial-gradient(ellipse at center, rgb(0 0 0 / 0%) 62%, rgb(0 0 0 / 45%) 100%);
+}
+
+[data-crt="on"] .terminal-screen .xterm-rows {
+	text-shadow:
+		0 0 1px var(--crt-glow),
+		0 0 6px var(--crt-glow);
+}
+
+@keyframes crt-flicker {
+	0%,
+	100% {
+		opacity: 1;
+	}
+
+	47% {
+		opacity: 0.86;
+	}
+
+	48% {
+		opacity: 1;
+	}
+
+	81% {
+		opacity: 0.92;
+	}
+
+	82% {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-crt="on"] .terminal-root::before {
+		animation: none;
+	}
 }

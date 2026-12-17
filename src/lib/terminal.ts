@@ -13,6 +13,7 @@ import {
 	setWrapWidth,
 	visibleLength,
 } from '@/lib/ansi';
+import { canReplayBoot, markBooted, playBoot, shouldPlayBoot } from '@/lib/boot';
 import { openInNewTab, syncUrlForCommand, triggerDownload } from '@/lib/browser';
 import { type CommandResult, runCommand, type ScrollTarget } from '@/lib/commands';
 import { evalScriptsLine, exitScriptsRepl, isScriptsReplActive } from '@/lib/commands/scripts';
@@ -24,6 +25,7 @@ import {
 	getCookieChoice,
 	parseCookieAnswer,
 } from '@/lib/consent';
+import { TERMINAL_FONT_FAMILY, waitForTerminalFont } from '@/lib/font';
 import { setCwd } from '@/lib/fs';
 import { type CommandHistory, replHistory, shellHistory } from '@/lib/history';
 import {
@@ -48,12 +50,12 @@ import {
 	type TerminalViewport,
 } from '@/lib/terminal-image';
 import { setTerminalSize } from '@/lib/terminal-size';
+import { applyThemeToDocument, getTheme, onThemeChange } from '@/lib/theme';
 import { attachTouchScroll } from '@/lib/touch-scroll';
 import { isMobileViewport } from '@/lib/viewport';
 
 const DESKTOP_FONT_SIZE = 15;
 const MOBILE_FONT_SIZE = 12;
-const FONT_FAMILY = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
 const SCROLLBACK_LINES = 5000;
 
 /** Wait this long after the last resize event before re-rendering the last page. */
@@ -70,30 +72,6 @@ const CLEAR_SCREEN = '\x1b[2J\x1b[3J\x1b[H';
 
 /** Command shown after leaving the scripts REPL. */
 const SCRIPTS_EXIT_COMMAND = 'scripts help';
-
-const terminalTheme = {
-	background: '#0b0f14',
-	foreground: '#d6e3f0',
-	cursor: '#7ee787',
-	cursorAccent: '#0b0f14',
-	selectionBackground: '#264f7844',
-	black: '#0b0f14',
-	red: '#ff7b72',
-	green: '#7ee787',
-	yellow: '#e3b341',
-	blue: '#79c0ff',
-	magenta: '#d2a8ff',
-	cyan: '#56d4dd',
-	white: '#d6e3f0',
-	brightBlack: '#8b949e',
-	brightRed: '#ffa198',
-	brightGreen: '#56d364',
-	brightYellow: '#e3b341',
-	brightBlue: '#79c0ff',
-	brightMagenta: '#d2a8ff',
-	brightCyan: '#56d4dd',
-	brightWhite: '#ffffff',
-};
 
 /** Directories in the Tab completion list, like `ls` colours them. */
 const directoryStyle: Style = (text) => color.bold(color.brightBlue(text));
@@ -114,6 +92,7 @@ export class TerminalSession {
 	private readonly lineInput = createLineInput();
 	private readonly onData: IDisposable;
 	private readonly detachTouchScroll: () => void;
+	private readonly unsubscribeTheme: () => void;
 	private readonly imageDecorations: IDecoration[] = [];
 	/** True while a command runs; input is ignored unless a line is awaited. */
 	private busy = true;
@@ -125,6 +104,11 @@ export class TerminalSession {
 	private resizeTimer = 0;
 	/** The last key was a Tab that could not complete any further; another Tab lists the options. */
 	private tabPending = false;
+	/** Set while the boot screen plays; any key or tap aborts it. */
+	private bootSkip: AbortController | null = null;
+	/** xterm is attached to the page (after the font loaded). */
+	private opened = false;
+	private disposed = false;
 
 	constructor(mount: TerminalMount) {
 		this.screen = mount.screen;
@@ -132,10 +116,10 @@ export class TerminalSession {
 		this.term = new Terminal({
 			cursorBlink: true,
 			disableStdin: false,
-			fontFamily: FONT_FAMILY,
+			fontFamily: TERMINAL_FONT_FAMILY,
 			fontSize: preferredFontSize(),
 			lineHeight: 1.2,
-			theme: terminalTheme,
+			theme: getTheme().terminal,
 			allowProposedApi: true,
 			scrollback: SCROLLBACK_LINES,
 		});
@@ -149,9 +133,11 @@ export class TerminalSession {
 
 		this.term.loadAddon(this.fitAddon);
 		this.term.loadAddon(imageAddon);
-		this.term.open(this.screen);
-		this.syncLayout();
-		this.lastCols = this.term.cols;
+
+		applyThemeToDocument();
+		this.unsubscribeTheme = onThemeChange((theme) => {
+			this.term.options.theme = theme.terminal;
+		});
 
 		this.term.options.linkHandler = {
 			activate: (_event, uri) => this.openLink(uri),
@@ -161,21 +147,53 @@ export class TerminalSession {
 		this.onData = this.term.onData((data) => this.handleInput(data));
 		this.detachTouchScroll = attachTouchScroll(this.term, this.screen);
 		this.screen.addEventListener('mousedown', this.onScreenClick);
+		this.screen.addEventListener('pointerdown', this.skipBoot);
 		window.addEventListener('resize', this.onResize);
 		window.visualViewport?.addEventListener('resize', this.onResize);
 
-		void this.boot().finally(() => {
+		void this.start();
+	}
+
+	/** Attach xterm once the font is ready (so cells are measured with it), then boot. */
+	private async start(): Promise<void> {
+		await waitForTerminalFont(() => this.remeasureFont());
+		if (this.disposed) {
+			return;
+		}
+
+		this.term.open(this.screen);
+		this.opened = true;
+		this.syncLayout();
+		this.lastCols = this.term.cols;
+
+		await this.boot().finally(() => {
 			this.busy = false;
 			this.term.focus();
 		});
 	}
 
+	/** The font arrived after the terminal started: measure the cells again and re-render. */
+	private remeasureFont(): void {
+		if (this.disposed) {
+			return;
+		}
+
+		// xterm only measures again when the option changes, so switch away and back.
+		this.term.options.fontFamily = 'monospace';
+		this.term.options.fontFamily = TERMINAL_FONT_FAMILY;
+		this.onResize();
+	}
+
 	dispose(): void {
+		this.disposed = true;
+		this.bootSkip?.abort();
+		this.unsubscribeTheme();
 		this.onData.dispose();
 		this.detachTouchScroll();
 		this.disposeImageDecorations();
 		window.clearTimeout(this.resizeTimer);
 		this.screen.removeEventListener('mousedown', this.onScreenClick);
+		this.screen.removeEventListener('pointerdown', this.skipBoot);
 		window.removeEventListener('resize', this.onResize);
 		window.visualViewport?.removeEventListener('resize', this.onResize);
 		this.term.dispose();
@@ -185,7 +203,15 @@ export class TerminalSession {
 		this.term.focus();
 	};
 
+	private readonly skipBoot = (): void => {
+		this.bootSkip?.abort();
+	};
+
 	private readonly onResize = (): void => {
+		if (!this.opened) {
+			return;
+		}
+
 		this.syncLayout();
 		window.clearTimeout(this.resizeTimer);
 		this.resizeTimer = window.setTimeout(() => {
@@ -506,8 +532,30 @@ export class TerminalSession {
 		document.title = `${os.osName} — Portfolio`;
 	}
 
+	/** VonkBIOS boot screen; a key press or tap skips it. */
+	private async playBootScreen(): Promise<void> {
+		const skip = new AbortController();
+		this.bootSkip = skip;
+
+		try {
+			await playBoot(
+				{ write: (data) => this.write(data), writeln: (line) => this.writeln(line) },
+				skip.signal,
+			);
+		} finally {
+			this.bootSkip = null;
+			markBooted();
+		}
+
+		await this.clearPage();
+	}
+
 	private async boot(): Promise<void> {
 		this.term.focus();
+		if (shouldPlayBoot()) {
+			await this.playBootScreen();
+		}
+
 		await this.promptCookiesIfNeeded();
 
 		const initialCommand = pathToCommand(window.location.pathname, window.location.search);
@@ -531,10 +579,13 @@ export class TerminalSession {
 		document.title = `${os.osName} — ${initialCommand}`;
 	}
 
-	/** `reboot`: start over in the home directory with a clean screen. */
+	/** `reboot`: start over in the home directory, with the boot screen and a clean screen. */
 	private async reboot(): Promise<void> {
 		setCwd([]);
 		await this.clearPage();
+		if (canReplayBoot()) {
+			await this.playBootScreen();
+		}
 		await this.showWelcome();
 	}
 
@@ -580,6 +631,12 @@ export class TerminalSession {
 	}
 
 	private handleInput(data: string): void {
+		// A key that skips the boot screen is not typed into the prompt.
+		if (this.bootSkip) {
+			this.bootSkip.abort();
+			return;
+		}
+
 		if (this.busy && !this.lineWaiter) {
 			return;
 		}

@@ -1,4 +1,5 @@
 import { findCatalogEntry } from '@/lib/commands/catalog';
+import { THEME_NAMES } from '@/lib/theme';
 
 export interface CommandUsage {
 	args: string;
@@ -262,6 +263,28 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 		about: 'Leave the terminal: opens vonkprogramming.nl in a new tab.',
 		usage: [{ args: '', description: 'Open the website' }],
 		examples: ['gui', 'startx'],
+	},
+	{
+		name: 'theme',
+		summary: 'Colour theme',
+		about:
+			'Switch between green, amber and white phosphor screens or the modern dark look. Your choice is saved in this browser.',
+		usage: [
+			{ args: '', description: 'Show the current theme and the list' },
+			{ args: `<${THEME_NAMES.join('|')}>`, description: 'Switch theme' },
+		],
+		examples: ['theme', 'theme amber', 'theme modern'],
+	},
+	{
+		name: 'crt',
+		summary: 'CRT screen effect',
+		about:
+			'Scanlines, glow and a subtle flicker like an old monitor. On by default for the phosphor themes and off for modern; your choice is saved in this browser.',
+		usage: [
+			{ args: '', description: 'Show whether the effect is on' },
+			{ args: '<on|off>', description: 'Switch the effect on or off' },
+		],
+		examples: ['crt off', 'crt on'],
 	},
 	{
 		name: 'reboot',
