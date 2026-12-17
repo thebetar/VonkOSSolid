@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "11",
+	id: '11',
 	numericId: 11,
-	slug: "abstraction-spectrum",
-	title: "The abstraction spectrum 🌈",
-	description: "Developers often prefer to solve all their problems using code, sometimes however using a paid service or a no code solution is a better way to solve your problem faster. In this blog post I will talk about the considerations I make when solving a problem and where I think using abstract solutions like no code are justified.",
-	date: "2024-07-20",
-	link: "https://vonkprogramming.nl/blogs/abstraction-spectrum",
+	slug: 'abstraction-spectrum',
+	title: 'The abstraction spectrum 🌈',
+	description:
+		'Developers often prefer to solve all their problems using code, sometimes however using a paid service or a no code solution is a better way to solve your problem faster. In this blog post I will talk about the considerations I make when solving a problem and where I think using abstract solutions like no code are justified.',
+	date: '2024-07-20',
+	link: 'https://vonkprogramming.nl/blogs/abstraction-spectrum',
 	content: `
 Within development there are many levels of abstraction that can be
 used to create applications there are no-code, low-code and high-code

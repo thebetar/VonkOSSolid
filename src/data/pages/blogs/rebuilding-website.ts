@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "19",
+	id: '19',
 	numericId: 19,
-	slug: "rebuilding-website",
-	title: "Rebulding my personal website 🛠️",
-	description: "Like every 1 to 2 years I recently decided to rebuild my website again using another framework. This time I chose to use Solid.js to replace my old Astro.js setup. In this blog post I will talk about my experience setting everything up and the reasons why I chose Solid.js.",
-	date: "2024-11-24",
-	link: "https://vonkprogramming.nl/blogs/rebuilding-website",
+	slug: 'rebuilding-website',
+	title: 'Rebulding my personal website 🛠️',
+	description:
+		'Like every 1 to 2 years I recently decided to rebuild my website again using another framework. This time I chose to use Solid.js to replace my old Astro.js setup. In this blog post I will talk about my experience setting everything up and the reasons why I chose Solid.js.',
+	date: '2024-11-24',
+	link: 'https://vonkprogramming.nl/blogs/rebuilding-website',
 	content: `
 I recently recreated my website in a different technology stack. I do
 this every 1 to 2 years as a mini challenge to try one of the new

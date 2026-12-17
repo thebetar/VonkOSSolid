@@ -135,19 +135,13 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 			{ args: 'delete <name>', description: 'Delete a named script' },
 			{ args: 'run <name>', description: 'Run a named script line by line' },
 		],
-		examples: [
-			'scripts repl',
-			'scripts create demo',
-			'scripts run demo',
-			'scripts list',
-		],
+		examples: ['scripts repl', 'scripts create demo', 'scripts run demo', 'scripts list'],
 		notes: ['Leave the REPL with .exit or Ctrl+C.'],
 	},
 	{
 		name: 'resume',
 		summary: 'Resume text and PDF',
-		about:
-			'Show resume text in the terminal. Add --download or -d to also save the matching PDF.',
+		about: 'Show resume text in the terminal. Add --download or -d to also save the matching PDF.',
 		usage: [
 			{ args: 'get default', description: 'Long English (default)' },
 			{ args: 'get <short|long> <en|nl>', description: 'Choose length and language' },
@@ -179,9 +173,7 @@ function withCatalogAliases(docs: CommandHelpDocs): CommandHelpEntry {
 	};
 }
 
-export const COMMAND_HELP: CommandHelpEntry[] = COMMAND_HELP_DOCS.map(
-	withCatalogAliases,
-);
+export const COMMAND_HELP: CommandHelpEntry[] = COMMAND_HELP_DOCS.map(withCatalogAliases);
 
 export function findCommandHelp(query: string): CommandHelpEntry | undefined {
 	const catalog = findCatalogEntry(query);

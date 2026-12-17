@@ -127,9 +127,9 @@ function extractObjectBlocks(filePath, exportName) {
 }
 
 function extractBlogs() {
-	const files = fs.readdirSync(BLOGS_DIR).filter(
-		(file) => file.endsWith('.ts') && !SKIP_BLOG_FILES.has(file),
-	);
+	const files = fs
+		.readdirSync(BLOGS_DIR)
+		.filter((file) => file.endsWith('.ts') && !SKIP_BLOG_FILES.has(file));
 
 	const blogs = files.map((file) => {
 		const content = read(path.join(BLOGS_DIR, file));
@@ -150,12 +150,8 @@ function listItems(items) {
 	return items
 		.map((item) => {
 			const href = item.href ? ` href="${escapeHtml(item.href)}"` : '';
-			const label = item.href
-				? `<a${href}>${escapeHtml(item.label)}</a>`
-				: escapeHtml(item.label);
-			const description = item.description
-				? `<p>${escapeHtml(item.description)}</p>`
-				: '';
+			const label = item.href ? `<a${href}>${escapeHtml(item.label)}</a>` : escapeHtml(item.label);
+			const description = item.description ? `<p>${escapeHtml(item.description)}</p>` : '';
 			return `\t\t\t\t\t\t<li>${label}${description}</li>`;
 		})
 		.join('\n');

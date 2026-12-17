@@ -1,13 +1,13 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "24",
+	id: '24',
 	numericId: 24,
-	slug: "zenunet",
-	title: "ZenuNet: An easy way to create your own neural network",
-	description: "",
-	date: "2025-04-18",
-	link: "https://vonkprogramming.nl/blogs/zenunet",
+	slug: 'zenunet',
+	title: 'ZenuNet: An easy way to create your own neural network',
+	description: '',
+	date: '2025-04-18',
+	link: 'https://vonkprogramming.nl/blogs/zenunet',
 	content: `
 AI and neural networks are everywhere, but actually creating one
   yourself is still out of reach for most people. It usually means you

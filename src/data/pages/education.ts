@@ -20,7 +20,8 @@ export const education: EducationEntry[] = [
 		startDate: '2023',
 		endDate: '2025',
 		sortDate: '2023-01',
-		summary: 'Warsaw University of Technology — thesis on Spectrum Sensing using Cognitive Radio (GPA 4.55/5).',
+		summary:
+			'Warsaw University of Technology — thesis on Spectrum Sensing using Cognitive Radio (GPA 4.55/5).',
 		description: [
 			'After working for 3 years, I decided to return to university to gain international experience and deeper insight into Computer Science.',
 			"My thesis focused on 'Spectrum Sensing using Cognitive Radio,' which allowed me to combine Radio Signal Processing with Machine Learning.",
@@ -84,7 +85,10 @@ export const education: EducationEntry[] = [
 		endDate: 'Apr 2022',
 		sortDate: '2022-04',
 		summary: 'Apollo Graph Developer Associate course.',
-		description: ['Basic online course learning GraphQL from the Apollo team.', 'Issued by Apollo.'],
+		description: [
+			'Basic online course learning GraphQL from the Apollo team.',
+			'Issued by Apollo.',
+		],
 	},
 	{
 		id: 'udemy',
@@ -102,12 +106,7 @@ export const education: EducationEntry[] = [
 ].sort((a, b) => b.sortDate.localeCompare(a.sortDate));
 
 function findEducation(query: string): EducationEntry | undefined {
-	return findEntry(
-		education,
-		query,
-		(entry) => [entry.id, entry.name],
-		{ includes: true },
-	);
+	return findEntry(education, query, (entry) => [entry.id, entry.name], { includes: true });
 }
 
 export function listEducation(page: number): { lines: string[]; page: number } {

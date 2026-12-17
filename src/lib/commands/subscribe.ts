@@ -67,17 +67,11 @@ export async function subscribeCommand(args: string[]): Promise<CommandResult> {
 			]);
 		}
 
-		return fail(
-			'Usage: subscribe <email>',
-			'Get an email when a new blog post is published.',
-		);
+		return fail('Usage: subscribe <email>', 'Get an email when a new blog post is published.');
 	}
 
 	if (!EMAIL_RE.test(email)) {
-		return fail(
-			'Please enter a valid email address',
-			'Usage: subscribe you@example.com',
-		);
+		return fail('Please enter a valid email address', 'Usage: subscribe you@example.com');
 	}
 
 	try {
@@ -107,8 +101,6 @@ export async function subscribeCommand(args: string[]): Promise<CommandResult> {
 
 		return fail(parsed.message || 'Subscription failed. Please try again later.');
 	} catch {
-		return fail(
-			'Could not reach the subscription service. Please try again later.',
-		);
+		return fail('Could not reach the subscription service. Please try again later.');
 	}
 }

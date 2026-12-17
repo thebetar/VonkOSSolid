@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "4",
+	id: '4',
 	numericId: 4,
-	slug: "taking-notes",
-	title: "Taking notes, a real superpower 🦸",
-	description: "Also experience forgetfulness every now and then? There is a solution! A superpower that is available to everyone, taking notes. In this blog post I will discuss how taking notes has changed my ability to remember.",
-	date: "2024-05-17",
-	link: "https://vonkprogramming.nl/blogs/taking-notes",
+	slug: 'taking-notes',
+	title: 'Taking notes, a real superpower 🦸',
+	description:
+		'Also experience forgetfulness every now and then? There is a solution! A superpower that is available to everyone, taking notes. In this blog post I will discuss how taking notes has changed my ability to remember.',
+	date: '2024-05-17',
+	link: 'https://vonkprogramming.nl/blogs/taking-notes',
 	content: `
 The human brain is very good at being creative, but not as good at
 remembering things. I have personally experienced this many times,

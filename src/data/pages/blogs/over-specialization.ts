@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "20",
+	id: '20',
 	numericId: 20,
-	slug: "over-specialization",
-	title: "Over-Specialization in Development 🔨",
-	description: "Specialization can feel like a strength, but is it always the best choice for developers? In this blog post, I'll discuss the benefits of broadening your focus and how over-specialization can limit your growth and opportunities.",
-	date: "2024-12-06",
-	link: "https://vonkprogramming.nl/blogs/over-specialization",
+	slug: 'over-specialization',
+	title: 'Over-Specialization in Development 🔨',
+	description:
+		"Specialization can feel like a strength, but is it always the best choice for developers? In this blog post, I'll discuss the benefits of broadening your focus and how over-specialization can limit your growth and opportunities.",
+	date: '2024-12-06',
+	link: 'https://vonkprogramming.nl/blogs/over-specialization',
 	content: `
 The development world has changed significantly over the last few
 decades. The most popular tech stack has changed from the early days

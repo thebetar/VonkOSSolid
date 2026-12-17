@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "35",
+	id: '35',
 	numericId: 35,
-	slug: "basic-internet-terms",
-	title: "Making Sense of the Web, a guide to basic internet terms 🌐",
-	description: "A beginner-friendly guide demystifying everyday internet terminology. Learn how networks, IP addresses, DNS, firewalls, HTTPS, and VPNs actually work to keep you connected and secure online.",
-	date: "2026-04-26",
-	link: "https://vonkprogramming.nl/blogs/basic-internet-terms",
+	slug: 'basic-internet-terms',
+	title: 'Making Sense of the Web, a guide to basic internet terms 🌐',
+	description:
+		'A beginner-friendly guide demystifying everyday internet terminology. Learn how networks, IP addresses, DNS, firewalls, HTTPS, and VPNs actually work to keep you connected and secure online.',
+	date: '2026-04-26',
+	link: 'https://vonkprogramming.nl/blogs/basic-internet-terms',
 	content: `
 Recently I set up my own VPN and realized something. Despite the
   constant stream of advertisements from companies like NordVPN,

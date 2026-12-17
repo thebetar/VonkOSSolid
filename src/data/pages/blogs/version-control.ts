@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "16",
+	id: '16',
 	numericId: 16,
-	slug: "version-control",
-	title: "Unlocking the Full Power of Version Control 🚀",
-	description: "Version control is a powerful tool that can help you manage your codebase more effectively. In this blog post, I'll discuss some advanced version control techniques that can help you unlock the full power of version control and take your development workflow to the next level.",
-	date: "2024-10-12",
-	link: "https://vonkprogramming.nl/blogs/version-control",
+	slug: 'version-control',
+	title: 'Unlocking the Full Power of Version Control 🚀',
+	description:
+		"Version control is a powerful tool that can help you manage your codebase more effectively. In this blog post, I'll discuss some advanced version control techniques that can help you unlock the full power of version control and take your development workflow to the next level.",
+	date: '2024-10-12',
+	link: 'https://vonkprogramming.nl/blogs/version-control',
 	content: `
 Version control is a tool that most developers use, but are we really
 using it to its full potential? It's not just about tracking

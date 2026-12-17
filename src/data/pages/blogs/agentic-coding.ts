@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "34",
+	id: '34',
 	numericId: 34,
-	slug: "agentic-coding",
-	title: "Agentic coding, a new layer of abstraction 🤖",
-	description: "AI agents are advancing fast, while the introduction of ChatGPT was already a massive shift in how a lot of work was done, the improvements have kept coming. AI agents are doing more and more of the work and becoming impressively good at it as well. I think it is time to stop criticising using a lot of AI in your work and start thinking of ways to streamline using these agents. How to create guardrails so these agents can be used to effectively make us do more work while not generating AI slop.",
-	date: "2026-03-15",
-	link: "https://vonkprogramming.nl/blogs/agentic-coding",
+	slug: 'agentic-coding',
+	title: 'Agentic coding, a new layer of abstraction 🤖',
+	description:
+		'AI agents are advancing fast, while the introduction of ChatGPT was already a massive shift in how a lot of work was done, the improvements have kept coming. AI agents are doing more and more of the work and becoming impressively good at it as well. I think it is time to stop criticising using a lot of AI in your work and start thinking of ways to streamline using these agents. How to create guardrails so these agents can be used to effectively make us do more work while not generating AI slop.',
+	date: '2026-03-15',
+	link: 'https://vonkprogramming.nl/blogs/agentic-coding',
 	content: `
 I have recently been spending time using Anthropic’s Claude 4.6 Opus,
 and I have to say, it has won me over. I have long been skeptical of

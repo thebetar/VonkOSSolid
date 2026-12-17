@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "29",
+	id: '29',
 	numericId: 29,
-	slug: "ai-thoughts",
-	title: "My views on AI and the future 🤖",
-	description: "Artificial Intelligence, you've probably heard this term over a thousand times already. But what is the current state of the technology? Where is it going? What are the good and the bad things about it? In my latest blog I talk about my views on this topic and dive into what I think the technology can do now, and what it will be able to do in the near future.",
-	date: "2025-10-18",
-	link: "https://vonkprogramming.nl/blogs/ai-thoughts",
+	slug: 'ai-thoughts',
+	title: 'My views on AI and the future 🤖',
+	description:
+		"Artificial Intelligence, you've probably heard this term over a thousand times already. But what is the current state of the technology? Where is it going? What are the good and the bad things about it? In my latest blog I talk about my views on this topic and dive into what I think the technology can do now, and what it will be able to do in the near future.",
+	date: '2025-10-18',
+	link: 'https://vonkprogramming.nl/blogs/ai-thoughts',
 	content: `
 I think at this point we are all familiar with tools like
 Chatgpt (https://chat.openai.com/)

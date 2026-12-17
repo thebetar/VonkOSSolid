@@ -9,572 +9,572 @@ import {
 
 export const skills: Skill[] = [
 	{
-		title: "Dutch",
+		title: 'Dutch',
 		years: 27,
 		level: 5,
 		type: SkillType.LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "English",
+		title: 'English',
 		years: 21,
 		level: 5,
 		type: SkillType.LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Polish",
+		title: 'Polish',
 		years: 3,
 		level: 2,
 		type: SkillType.LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Javascript",
+		title: 'Javascript',
 		years: 9,
 		level: 5,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Python",
+		title: 'Python',
 		years: 6,
 		level: 5,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Typescript",
+		title: 'Typescript',
 		years: 5,
 		level: 5,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "HTML",
+		title: 'HTML',
 		years: 9,
 		level: 5,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "CSS",
+		title: 'CSS',
 		years: 9,
 		level: 5,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Bash",
+		title: 'Bash',
 		years: 5,
 		level: 4,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "SQL",
+		title: 'SQL',
 		years: 9,
 		level: 4,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "PHP",
+		title: 'PHP',
 		years: 5,
 		level: 4,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Go",
+		title: 'Go',
 		years: 1,
 		level: 3,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "C++",
+		title: 'C++',
 		years: 1,
 		level: 3,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "C",
+		title: 'C',
 		years: 3,
 		level: 3,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Matlab",
+		title: 'Matlab',
 		years: 2,
 		level: 3,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Java",
+		title: 'Java',
 		years: 2,
 		level: 2,
 		type: SkillType.PROGRAMMING_LANGUAGE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "MongoDB",
+		title: 'MongoDB',
 		years: 5,
 		level: 5,
 		type: SkillType.DATABASE,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "SQLite",
+		title: 'SQLite',
 		years: 3,
 		level: 5,
 		type: SkillType.DATABASE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "MySQL",
+		title: 'MySQL',
 		years: 5,
 		level: 4,
 		type: SkillType.DATABASE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Redis",
+		title: 'Redis',
 		years: 2,
 		level: 4,
 		type: SkillType.DATABASE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Postgres",
+		title: 'Postgres',
 		years: 2,
 		level: 3,
 		type: SkillType.DATABASE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Vue.js",
+		title: 'Vue.js',
 		years: 7,
 		level: 5,
 		type: SkillType.FRAMEWORK,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Express.js",
+		title: 'Express.js',
 		years: 6,
 		level: 5,
 		type: SkillType.FRAMEWORK,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "React",
+		title: 'React',
 		years: 6,
 		level: 5,
 		type: SkillType.FRAMEWORK,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Lit",
+		title: 'Lit',
 		years: 2,
 		level: 5,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Solid.js",
+		title: 'Solid.js',
 		years: 4,
 		level: 5,
 		type: SkillType.FRAMEWORK,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Flask",
+		title: 'Flask',
 		years: 3,
 		level: 4,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Angular",
+		title: 'Angular',
 		years: 4,
 		level: 4,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Ionic",
+		title: 'Ionic',
 		years: 3,
 		level: 4,
 		type: SkillType.FRAMEWORK,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Laravel",
+		title: 'Laravel',
 		years: 2,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Django",
+		title: 'Django',
 		years: 3,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "NiceGUI",
+		title: 'NiceGUI',
 		years: 1,
 		level: 4,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "React Native",
+		title: 'React Native',
 		years: 3,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Electron",
+		title: 'Electron',
 		years: 1,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Astro",
+		title: 'Astro',
 		years: 2,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Svelte",
+		title: 'Svelte',
 		years: 2,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Nuxt.js",
+		title: 'Nuxt.js',
 		years: 2,
 		level: 3,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Nest.js",
-		years: 1,
-		level: 2,
-		type: SkillType.FRAMEWORK,
-		featured: false
-	},
-	{
-		title: "Strapi",
+		title: 'Nest.js',
 		years: 1,
 		level: 2,
 		type: SkillType.FRAMEWORK,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Git",
+		title: 'Strapi',
+		years: 1,
+		level: 2,
+		type: SkillType.FRAMEWORK,
+		featured: false,
+	},
+	{
+		title: 'Git',
 		years: 7,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Gemini",
+		title: 'Gemini',
 		years: 3,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Sass",
+		title: 'Sass',
 		years: 2,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Klaviyo",
+		title: 'Klaviyo',
 		years: 2,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Jest",
+		title: 'Jest',
 		years: 4,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "ESLint",
+		title: 'ESLint',
 		years: 2,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "npm",
+		title: 'npm',
 		years: 5,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "PyTest",
+		title: 'PyTest',
 		years: 2,
 		level: 4,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Chart.js",
+		title: 'Chart.js',
 		years: 6,
 		level: 4,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Cypress",
+		title: 'Cypress',
 		years: 3,
 		level: 4,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Pandas",
+		title: 'Pandas',
 		years: 3,
 		level: 5,
 		type: SkillType.TOOL,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Puppeteer",
+		title: 'Puppeteer',
 		years: 4,
 		level: 4,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Playwright",
+		title: 'Playwright',
 		years: 2,
 		level: 4,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Stripe",
+		title: 'Stripe',
 		years: 2,
 		level: 4,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "PyTorch",
+		title: 'PyTorch',
 		years: 1,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "PySpark",
+		title: 'PySpark',
 		years: 1,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Prisma",
+		title: 'Prisma',
 		years: 2,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Redux",
+		title: 'Redux',
 		years: 3,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "i18next",
+		title: 'i18next',
 		years: 2,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Payload",
+		title: 'Payload',
 		years: 2,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Vim",
+		title: 'Vim',
 		years: 2,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Langchain",
+		title: 'Langchain',
 		years: 1,
 		level: 3,
 		type: SkillType.TOOL,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Docker",
+		title: 'Docker',
 		years: 6,
 		level: 5,
 		type: SkillType.INFRASTRUCTURE,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Nginx",
+		title: 'Nginx',
 		years: 3,
 		level: 5,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Github",
+		title: 'Github',
 		years: 7,
 		level: 5,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Github Actions",
+		title: 'Github Actions',
 		years: 2,
 		level: 4,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Apache",
+		title: 'Apache',
 		years: 3,
 		level: 3,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Azure DevOps",
+		title: 'Azure DevOps',
 		years: 4,
 		level: 3,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "AWS",
+		title: 'AWS',
 		years: 2,
 		level: 3,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Jenkins",
+		title: 'Jenkins',
 		years: 1,
 		level: 2,
 		type: SkillType.INFRASTRUCTURE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Lightspeed",
+		title: 'Lightspeed',
 		years: 1,
 		level: 3,
 		type: SkillType.ECOMMERCE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "CCVShop",
+		title: 'CCVShop',
 		years: 1,
 		level: 2,
 		type: SkillType.ECOMMERCE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Magento",
+		title: 'Magento',
 		years: 1,
 		level: 2,
 		type: SkillType.ECOMMERCE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "WooCommerce",
+		title: 'WooCommerce',
 		years: 1,
 		level: 2,
 		type: SkillType.ECOMMERCE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Shopify",
+		title: 'Shopify',
 		years: 1,
 		level: 2,
 		type: SkillType.ECOMMERCE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Wordpress",
+		title: 'Wordpress',
 		years: 2,
 		level: 3,
 		type: SkillType.ECOMMERCE,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "node.js",
+		title: 'node.js',
 		years: 5,
 		level: 5,
 		type: SkillType.OTHER,
-		featured: true
+		featured: true,
 	},
 	{
-		title: "Linux",
+		title: 'Linux',
 		years: 4,
 		level: 4,
 		type: SkillType.OTHER,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Ubuntu",
+		title: 'Ubuntu',
 		years: 4,
 		level: 4,
 		type: SkillType.OTHER,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Debian",
+		title: 'Debian',
 		years: 4,
 		level: 4,
 		type: SkillType.OTHER,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Windows",
+		title: 'Windows',
 		years: 12,
 		level: 4,
 		type: SkillType.OTHER,
-		featured: false
+		featured: false,
 	},
 	{
-		title: "Mikrotik RouterOS",
+		title: 'Mikrotik RouterOS',
 		years: 1,
 		level: 3,
 		type: SkillType.OTHER,
-		featured: false
-	}
+		featured: false,
+	},
 ];
 
 function stars(level: number): string {
@@ -588,10 +588,7 @@ function renderSkillRows(group: Skill[]): string[] {
 	}
 
 	const width = getWrapWidth();
-	const yearsWidth = Math.max(
-		...group.map((skill) => `${skill.years}y`.length),
-		2,
-	);
+	const yearsWidth = Math.max(...group.map((skill) => `${skill.years}y`.length), 2);
 
 	// Narrow: compact "Name  9y  *****" rows without a padded table.
 	if (width < 48) {
@@ -610,16 +607,11 @@ function renderSkillRows(group: Skill[]): string[] {
 		});
 	}
 
-	const titleWidth = Math.max(
-		...group.map((skill) => skill.title.length),
-		'Name'.length,
-	);
+	const titleWidth = Math.max(...group.map((skill) => skill.title.length), 'Name'.length);
 	const headerYearsWidth = Math.max(yearsWidth, 'Years'.length);
 
-	const header =
-		`  ${color.dim('Name'.padEnd(titleWidth))}  ${color.dim('Years'.padStart(headerYearsWidth))}  ${color.dim('Level')}`;
-	const divider =
-		`  ${color.dim('-'.repeat(titleWidth))}  ${color.dim('-'.repeat(headerYearsWidth))}  ${color.dim('-'.repeat(5))}`;
+	const header = `  ${color.dim('Name'.padEnd(titleWidth))}  ${color.dim('Years'.padStart(headerYearsWidth))}  ${color.dim('Level')}`;
+	const divider = `  ${color.dim('-'.repeat(titleWidth))}  ${color.dim('-'.repeat(headerYearsWidth))}  ${color.dim('-'.repeat(5))}`;
 
 	const rows = group.map((skill) => {
 		const years = `${skill.years}y`.padStart(headerYearsWidth);
@@ -661,15 +653,11 @@ function renderCategoryEntries(prefix: 'command' | 'token'): string[] {
 }
 
 function listTopSkills(): string[] {
-	const top = skills
-		.filter((skill) => skill.featured)
-		.sort(compareSkills);
+	const top = skills.filter((skill) => skill.featured).sort(compareSkills);
 
 	return [
 		heading('Skills'),
-		...wrapText(
-			'Featured skills below. Full lists are per category.',
-		).map((line) => muted(line)),
+		...wrapText('Featured skills below. Full lists are per category.').map((line) => muted(line)),
 		'',
 		color.brightCyan('Top skills'),
 		...renderSkillRows(top),
@@ -686,9 +674,7 @@ function listTopSkills(): string[] {
 function listSkillCategories(): string[] {
 	return [
 		heading('Skill categories'),
-		...wrapText('Use any of these with: skills get <category>').map(
-			(line) => muted(line),
-		),
+		...wrapText('Use any of these with: skills get <category>').map((line) => muted(line)),
 		'',
 		...renderCategoryEntries('token'),
 		'',
@@ -697,18 +683,14 @@ function listSkillCategories(): string[] {
 }
 
 function listCategory(type: SkillType): string[] {
-	const group = skills
-		.filter((skill) => skill.type === type)
-		.sort(compareSkills);
+	const group = skills.filter((skill) => skill.type === type).sort(compareSkills);
 
 	return [
 		heading(`Skills · ${skillTypeLabels[type]}`),
 		'',
 		...renderSkillRows(group),
 		'',
-		...wrapText('Back: skills list  |  skills get categories').map(
-			(line) => muted(line),
-		),
+		...wrapText('Back: skills list  |  skills get categories').map((line) => muted(line)),
 	];
 }
 
@@ -730,7 +712,10 @@ function resolveCategory(query: string): SkillType | undefined {
 	return undefined;
 }
 
-function compareSkills(a: { level: number; years: number }, b: { level: number; years: number }): number {
+function compareSkills(
+	a: { level: number; years: number },
+	b: { level: number; years: number },
+): number {
 	if (b.level !== a.level) {
 		return b.level - a.level;
 	}

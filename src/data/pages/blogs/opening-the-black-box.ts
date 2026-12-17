@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "37",
+	id: '37',
 	numericId: 37,
-	slug: "opening-the-black-box",
-	title: "Opening the Black Box 📦",
-	description: "Understanding concepts like TCP, messaging queues, and encryption on a conceptual level is often enough for day-to-day work. But once you try to recreate them yourself, you quickly realise how much more ingenious these tools really are. In this blog, I share what I've learned by opening the black box and building my own versions of the fundamentals we use every day.",
-	date: "2026-07-30",
-	link: "https://vonkprogramming.nl/blogs/opening-the-black-box",
+	slug: 'opening-the-black-box',
+	title: 'Opening the Black Box 📦',
+	description:
+		"Understanding concepts like TCP, messaging queues, and encryption on a conceptual level is often enough for day-to-day work. But once you try to recreate them yourself, you quickly realise how much more ingenious these tools really are. In this blog, I share what I've learned by opening the black box and building my own versions of the fundamentals we use every day.",
+	date: '2026-07-30',
+	link: 'https://vonkprogramming.nl/blogs/opening-the-black-box',
 	content: `
 [Image: Opening the Black Box]
 

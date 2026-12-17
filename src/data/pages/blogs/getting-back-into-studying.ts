@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "21",
+	id: '21',
 	numericId: 21,
-	slug: "getting-back-into-studying",
-	title: "Getting back into studying 📚",
-	description: "I have recently returned to university to pursue my master's degree after working for a three years. In this blog post, I'll share my experience and how working as a developer between my bachelor's and master's degrees has changed my perspective on studying and has made me a very motivated student.",
-	date: "2025-01-12",
-	link: "https://vonkprogramming.nl/blogs/getting-back-into-studying",
+	slug: 'getting-back-into-studying',
+	title: 'Getting back into studying 📚',
+	description:
+		"I have recently returned to university to pursue my master's degree after working for a three years. In this blog post, I'll share my experience and how working as a developer between my bachelor's and master's degrees has changed my perspective on studying and has made me a very motivated student.",
+	date: '2025-01-12',
+	link: 'https://vonkprogramming.nl/blogs/getting-back-into-studying',
 	content: `
 (Almost) everyone in the world goes to school when they are young. You
 go to elementary school, to high school, and often right after, you

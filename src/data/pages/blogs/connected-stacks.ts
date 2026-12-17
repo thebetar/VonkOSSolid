@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "9",
+	id: '9',
 	numericId: 9,
-	slug: "connected-stacks",
-	title: "Why is context important? 🤔",
-	description: "Development teams are often too focussed on the products they work on directly and don't stop to consider who the users are and where the product fits in to the bigger system and what stacks are used that are closely related to the product. In this blog post I will talk about how I deal with understanding this context and how I am often able to communicate with team that work in completely different stacks.",
-	date: "2024-07-05",
-	link: "https://vonkprogramming.nl/blogs/connected-stacks",
+	slug: 'connected-stacks',
+	title: 'Why is context important? 🤔',
+	description:
+		"Development teams are often too focussed on the products they work on directly and don't stop to consider who the users are and where the product fits in to the bigger system and what stacks are used that are closely related to the product. In this blog post I will talk about how I deal with understanding this context and how I am often able to communicate with team that work in completely different stacks.",
+	date: '2024-07-05',
+	link: 'https://vonkprogramming.nl/blogs/connected-stacks',
 	content: `
 It often happens that within larger organisations teams work on a
 product where the team itself is not aware of the placement of this

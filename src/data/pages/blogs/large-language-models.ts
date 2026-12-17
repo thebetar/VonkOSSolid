@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "18",
+	id: '18',
 	numericId: 18,
-	slug: "large-language-models",
-	title: "The magic of Large Language Models 🪄",
-	description: "Large Language Models have taken the world by storm, but how do they actually work? In this blog post I will talk about the magic behind Large Language Models.",
-	date: "2024-11-12",
-	link: "https://vonkprogramming.nl/blogs/large-language-models",
+	slug: 'large-language-models',
+	title: 'The magic of Large Language Models 🪄',
+	description:
+		'Large Language Models have taken the world by storm, but how do they actually work? In this blog post I will talk about the magic behind Large Language Models.',
+	date: '2024-11-12',
+	link: 'https://vonkprogramming.nl/blogs/large-language-models',
 	content: `
 Large language models, it is a very hot term right now. Since the
 release of ChatGPT the whole world has become enchanted by this

@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "2",
+	id: '2',
 	numericId: 2,
-	slug: "learning-sustainably",
-	title: "Learning sustainably",
-	description: "Continuous learning is very important in the world of software engineering. But a pitfall a lot of people encounter is that they cannot stick to it. In this blog post I will delve into my personal journey with learning and my findings and tips.",
-	date: "2024-05-07",
-	link: "https://vonkprogramming.nl/blogs/learning-sustainably",
+	slug: 'learning-sustainably',
+	title: 'Learning sustainably',
+	description:
+		'Continuous learning is very important in the world of software engineering. But a pitfall a lot of people encounter is that they cannot stick to it. In this blog post I will delve into my personal journey with learning and my findings and tips.',
+	date: '2024-05-07',
+	link: 'https://vonkprogramming.nl/blogs/learning-sustainably',
 	content: `
 Learning is one of the cornerstones of becoming a good developer. A
 lot of developers go to university first to get a bachelor's

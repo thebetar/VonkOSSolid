@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "25",
+	id: '25',
 	numericId: 25,
-	slug: "linux-journey",
-	title: "My operating system journey: From Windows to Linux 🐧",
-	description: "In this blog post, I will share my journey of switching from Windows to Linux, the challenges I faced, and the benefits I have experienced since making the switch.",
-	date: "2025-06-06",
-	link: "https://vonkprogramming.nl/blogs/linux-journey",
+	slug: 'linux-journey',
+	title: 'My operating system journey: From Windows to Linux 🐧',
+	description:
+		'In this blog post, I will share my journey of switching from Windows to Linux, the challenges I faced, and the benefits I have experienced since making the switch.',
+	date: '2025-06-06',
+	link: 'https://vonkprogramming.nl/blogs/linux-journey',
 	content: `
 I've used many different operating systems over the years. In the
 good old days, I started with the beloved

@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "33",
+	id: '33',
 	numericId: 33,
-	slug: "european-cloud-challenges",
-	title: "The challenges of European Cloud ☁️",
-	description: "Recently, there has been a lot of discussion about the risks of European governments hosting their digital infrastructure on American cloud providers. While I agree with the security concerns, I believe many people overlook the challenges this transition will bring. In this blog post, I explore what makes providers like AWS, Azure, and Google Cloud special, the downsides of relying on them, and the difficulties in creating a European alternative.",
-	date: "2026-01-31",
-	link: "https://vonkprogramming.nl/blogs/european-cloud-challenges",
+	slug: 'european-cloud-challenges',
+	title: 'The challenges of European Cloud ☁️',
+	description:
+		'Recently, there has been a lot of discussion about the risks of European governments hosting their digital infrastructure on American cloud providers. While I agree with the security concerns, I believe many people overlook the challenges this transition will bring. In this blog post, I explore what makes providers like AWS, Azure, and Google Cloud special, the downsides of relying on them, and the difficulties in creating a European alternative.',
+	date: '2026-01-31',
+	link: 'https://vonkprogramming.nl/blogs/european-cloud-challenges',
 	content: `
 Recently, I have seen a lot of LinkedIn posts and
 coverage (https://nos.nl/artikel/2599837-nederlandse-cloud-binnen-handbereik-tweede-kamer-wil-haast-maken)

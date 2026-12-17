@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "5",
+	id: '5',
 	numericId: 5,
-	slug: "finding-tools",
-	title: "The right tool for the job 🔨",
-	description: "Finding the right tool for the job can be difficult. Finding the optimal tool is even more difficult. In this blog post I go into my views on finding the right tool and what are important things to take into account.",
-	date: "2024-05-24",
-	link: "https://vonkprogramming.nl/blogs/finding-tools",
+	slug: 'finding-tools',
+	title: 'The right tool for the job 🔨',
+	description:
+		'Finding the right tool for the job can be difficult. Finding the optimal tool is even more difficult. In this blog post I go into my views on finding the right tool and what are important things to take into account.',
+	date: '2024-05-24',
+	link: 'https://vonkprogramming.nl/blogs/finding-tools',
 	content: `
 Within the world of development a lot of people have very strong
 opinions about what is the best tool or programming language.

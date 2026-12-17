@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "6",
+	id: '6',
 	numericId: 6,
-	slug: "divide-conquer",
-	title: "Divide & Conquer 🪖",
-	description: "It happens to all of us that we encounter something that seems so complex that it cannot be grasped by our brains. But often after looking at the problem for a while and breaking it up into smaller pieces it becomes manageable. In this blog post I will discuss how I use the divide and conquer principle in my coding journey.",
-	date: "2024-06-07",
-	link: "https://vonkprogramming.nl/blogs/divide-conquer",
+	slug: 'divide-conquer',
+	title: 'Divide & Conquer 🪖',
+	description:
+		'It happens to all of us that we encounter something that seems so complex that it cannot be grasped by our brains. But often after looking at the problem for a while and breaking it up into smaller pieces it becomes manageable. In this blog post I will discuss how I use the divide and conquer principle in my coding journey.',
+	date: '2024-06-07',
+	link: 'https://vonkprogramming.nl/blogs/divide-conquer',
 	content: `
 If you attended school this will sound very familiar to you. You learn
 about something new that sounds so complex that you cannot even

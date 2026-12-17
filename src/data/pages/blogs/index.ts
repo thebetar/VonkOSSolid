@@ -1,6 +1,16 @@
 import { blogImagesById } from '@/data/pages/blog-images';
 import { findEntry } from '@/data/pages/list-page';
-import { accent, color, getWrapWidth, heading, label, link, muted, wrapIndented, wrapText } from '@/lib/ansi';
+import {
+	accent,
+	color,
+	getWrapWidth,
+	heading,
+	label,
+	link,
+	muted,
+	wrapIndented,
+	wrapText,
+} from '@/lib/ansi';
 import { fetchBlogViewCounts, formatViewCount, trackBlogView } from '@/lib/blog-stats';
 import { imageLine } from '@/lib/terminal-image';
 import { paginate, paginationFooter, listPageSize } from '@/lib/paginate';
@@ -88,11 +98,7 @@ export const blogs: BlogEntry[] = [
 ];
 
 export function findBlog(query: string): BlogEntry | undefined {
-	const exact = findEntry(blogs, query, (blog) => [
-		blog.id,
-		blog.slug,
-		blog.title,
-	]);
+	const exact = findEntry(blogs, query, (blog) => [blog.id, blog.slug, blog.title]);
 
 	if (exact) {
 		return exact;
@@ -188,9 +194,7 @@ export async function listBlogs(page: number): Promise<{ lines: string[]; page: 
 	for (const blog of slice.items) {
 		const views = viewsById.get(blog.numericId);
 		const viewsPart =
-			views === undefined
-				? ''
-				: `  ${color.gray('·')} ${color.yellow(formatViewCount(views))}`;
+			views === undefined ? '' : `  ${color.gray('·')} ${color.yellow(formatViewCount(views))}`;
 
 		const idLabel = `${blog.id.padStart(2)}  `;
 		const titleLines = wrapText(blog.title, Math.max(16, getWrapWidth() - idLabel.length));
@@ -212,9 +216,7 @@ export async function listBlogs(page: number): Promise<{ lines: string[]; page: 
 function renderBlog(blog: BlogEntry, views: number | null): string[] {
 	const images = blogImagesById[blog.id] ?? [];
 	const viewLine =
-		views === null
-			? []
-			: [`${label('Views:')} ${color.yellow(formatViewCount(views))}`];
+		views === null ? [] : [`${label('Views:')} ${color.yellow(formatViewCount(views))}`];
 
 	const titleLines = wrapText(`Blog · ${blog.title}`);
 	const sharePath = `/blogs/${blog.slug}`;

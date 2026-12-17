@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "3",
+	id: '3',
 	numericId: 3,
-	slug: "small-efficiencies",
-	title: "Small efficiencies add up",
-	description: "Working fast and efficient is important. Doing more in less time while impressing your colleagues is amazing. I will dive into what small and easy improvements every developer can make to work more efficiently and save time in the long run which can be spent on other things (most likely more coding!)",
-	date: "2024-05-11",
-	link: "https://vonkprogramming.nl/blogs/small-efficiencies",
+	slug: 'small-efficiencies',
+	title: 'Small efficiencies add up',
+	description:
+		'Working fast and efficient is important. Doing more in less time while impressing your colleagues is amazing. I will dive into what small and easy improvements every developer can make to work more efficiently and save time in the long run which can be spent on other things (most likely more coding!)',
+	date: '2024-05-11',
+	link: 'https://vonkprogramming.nl/blogs/small-efficiencies',
 	content: `
 Being efficient is very important as a developer. There are many tools
   we love because they reduce the amount of time that we need to ship

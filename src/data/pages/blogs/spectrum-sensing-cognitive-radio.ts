@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "30",
+	id: '30',
 	numericId: 30,
-	slug: "spectrum-sensing-cognitive-radio",
-	title: "Spectrum Sensing using Cognitive Radio 📡",
-	description: "Radio signal congestion in Wi-Fi networks is becoming a critical issue as current channel selection methods struggle to keep up with demand. A novel solution utilizes neural networks to \"listen\" to the frequency spectrum and intelligently identify the best available channels for data transmission. This approach, particularly when using a Convolutional Support Vector Machine, has demonstrated over 90% accuracy in optimizing wireless connectivity and reducing interference.",
-	date: "2025-11-15",
-	link: "https://vonkprogramming.nl/blogs/spectrum-sensing-cognitive-radio",
+	slug: 'spectrum-sensing-cognitive-radio',
+	title: 'Spectrum Sensing using Cognitive Radio 📡',
+	description:
+		'Radio signal congestion in Wi-Fi networks is becoming a critical issue as current channel selection methods struggle to keep up with demand. A novel solution utilizes neural networks to "listen" to the frequency spectrum and intelligently identify the best available channels for data transmission. This approach, particularly when using a Convolutional Support Vector Machine, has demonstrated over 90% accuracy in optimizing wireless connectivity and reducing interference.',
+	date: '2025-11-15',
+	link: 'https://vonkprogramming.nl/blogs/spectrum-sensing-cognitive-radio',
 	content: `
 ## Introduction
 

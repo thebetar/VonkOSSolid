@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "27",
+	id: '27',
 	numericId: 27,
-	slug: "matrices",
-	title: "How matrices took over the world 🌍",
-	description: "Matrices are often considered as a pain during your studies, but they are actually used everywhere! 3D rendering, neural networks and simulations all use matrices to perform their calculations. In this blog I will explain how they work and where they are used.",
-	date: "2025-07-11",
-	link: "https://vonkprogramming.nl/blogs/matrices",
+	slug: 'matrices',
+	title: 'How matrices took over the world 🌍',
+	description:
+		'Matrices are often considered as a pain during your studies, but they are actually used everywhere! 3D rendering, neural networks and simulations all use matrices to perform their calculations. In this blog I will explain how they work and where they are used.',
+	date: '2025-07-11',
+	link: 'https://vonkprogramming.nl/blogs/matrices',
 	content: `
 If you've studied computer science, math or any studies which has
 advanced math you have heard of them and probably have nightmares

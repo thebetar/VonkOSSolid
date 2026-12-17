@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "8",
+	id: '8',
 	numericId: 8,
-	slug: "love-programming",
-	title: "The love of programming ❤️",
-	description: "Do you have the feeling that programming full time as a job has reduced your appreciation of programming? Or are you just curious about the opinions of another lover of programming. In this blog I discuss why I love programming and how I will keep loving it.",
-	date: "2024-06-28",
-	link: "https://vonkprogramming.nl/blogs/love-programming",
+	slug: 'love-programming',
+	title: 'The love of programming ❤️',
+	description:
+		'Do you have the feeling that programming full time as a job has reduced your appreciation of programming? Or are you just curious about the opinions of another lover of programming. In this blog I discuss why I love programming and how I will keep loving it.',
+	date: '2024-06-28',
+	link: 'https://vonkprogramming.nl/blogs/love-programming',
 	content: `
 Do you still remember that first piece of code you wrote? I do, I was
 making a simple HTML website but it was so cool to see my work turn

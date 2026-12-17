@@ -24,10 +24,7 @@ export function isHelpArg(value: string | undefined): boolean {
 
 	const normalized = value.toLowerCase();
 	return (
-		normalized === 'help' ||
-		normalized === '-h' ||
-		normalized === '--help' ||
-		normalized === '?'
+		normalized === 'help' || normalized === '-h' || normalized === '--help' || normalized === '?'
 	);
 }
 
@@ -40,9 +37,7 @@ export function formatHelpRow(
 ): string[] {
 	const aliasText = alias ? `(${alias})` : '';
 	const argsPart = args ? `  ${args}` : '';
-	const visible = alias
-		? `${command} ${aliasText}${argsPart}`
-		: `${command}${argsPart}`;
+	const visible = alias ? `${command} ${aliasText}${argsPart}` : `${command}${argsPart}`;
 
 	let commandLine = `  ${color.yellow(command)}${argsPart}`;
 
@@ -101,17 +96,13 @@ function renderCommandHelp(entry: CommandHelpEntry): string[] {
 		'',
 		color.brightCyan('Usage'),
 		...usageRows(entry.name, entry.usage),
-		...(entry.name === 'help'
-			? []
-			: formatHelpRow(entry.name, '', 'help', 'This message')),
+		...(entry.name === 'help' ? [] : formatHelpRow(entry.name, '', 'help', 'This message')),
 	);
 
 	if (entry.options && entry.options.length > 0) {
 		lines.push('', color.brightCyan('Options'));
 		for (const option of entry.options) {
-			lines.push(
-				...formatHelpRow(option.args, '', '', option.description),
-			);
+			lines.push(...formatHelpRow(option.args, '', '', option.description));
 		}
 	}
 
@@ -141,10 +132,7 @@ export function getCommandHelp(query: string): string[] | null {
 export function commandHelpResult(query: string): CommandResult {
 	const lines = getCommandHelp(query);
 	if (!lines) {
-		return fail(
-			`Unknown command: ${query}`,
-			'Type help for available commands.',
-		);
+		return fail(`Unknown command: ${query}`, 'Type help for available commands.');
 	}
 
 	return ok(lines);

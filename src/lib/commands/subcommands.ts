@@ -2,9 +2,7 @@ import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
 import { fail, getSubcommand } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
 
-type SubcommandHandler = (
-	rest: string[],
-) => CommandResult | Promise<CommandResult>;
+type SubcommandHandler = (rest: string[]) => CommandResult | Promise<CommandResult>;
 
 export async function runSubcommands(
 	name: string,
@@ -35,10 +33,7 @@ export async function runSubcommands(
 	const handler = handlers[sub];
 
 	if (!handler) {
-		return fail(
-			`Unknown ${name} command: ${sub}`,
-			`Try: ${name} help`,
-		);
+		return fail(`Unknown ${name} command: ${sub}`, `Try: ${name} help`);
 	}
 
 	return handler(rest);

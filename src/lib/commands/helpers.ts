@@ -23,10 +23,7 @@ export function fail(message: string, hint?: string): CommandResult {
 	};
 }
 
-export function getSubcommand(
-	args: string[],
-	fallback: string,
-): { sub: string; rest: string[] } {
+export function getSubcommand(args: string[], fallback: string): { sub: string; rest: string[] } {
 	if (args.length === 0) {
 		return {
 			sub: fallback,
@@ -40,10 +37,7 @@ export function getSubcommand(
 	};
 }
 
-export function stripFlags(
-	args: string[],
-	flags: string[],
-): { kept: string[]; hasFlag: boolean } {
+export function stripFlags(args: string[], flags: string[]): { kept: string[]; hasFlag: boolean } {
 	const flagSet = new Set(flags.map((flag) => flag.toLowerCase()));
 	const kept: string[] = [];
 	let hasFlag = false;

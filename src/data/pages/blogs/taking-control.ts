@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "28",
+	id: '28',
 	numericId: 28,
-	slug: "taking-control",
-	title: "Taking back control 💪",
-	description: "Reliance on big companies has become more and more of a concern as of recently, for me as well. So the last couple of months I have been looking into how to host some of the most important services for me myself. In this blog post I describe my journey into starting.",
-	date: "2025-08-08",
-	link: "https://vonkprogramming.nl/blogs/taking-control",
+	slug: 'taking-control',
+	title: 'Taking back control 💪',
+	description:
+		'Reliance on big companies has become more and more of a concern as of recently, for me as well. So the last couple of months I have been looking into how to host some of the most important services for me myself. In this blog post I describe my journey into starting.',
+	date: '2025-08-08',
+	link: 'https://vonkprogramming.nl/blogs/taking-control',
 	content: `
 Over the last few weeks I've been working on
 self-hosting (https://en.wikipedia.org/wiki/Self-hosting_(web_services))

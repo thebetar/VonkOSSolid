@@ -27,12 +27,7 @@ export function parseCookieChoice(value: string): CookieChoice | null {
 		return 'accept';
 	}
 
-	if (
-		answer === 'n' ||
-		answer === 'no' ||
-		answer === 'deny' ||
-		answer === 'decline'
-	) {
+	if (answer === 'n' || answer === 'no' || answer === 'deny' || answer === 'decline') {
 		return 'decline';
 	}
 

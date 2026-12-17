@@ -5,10 +5,7 @@ import { listEducation, showEducation } from '@/data/pages/education';
 import { listExperience, showExperience } from '@/data/pages/experience';
 import { listProjects, showProject } from '@/data/pages/projects';
 import { getHelpText } from '@/data/os';
-import {
-	findCatalogEntry,
-	type CommandName,
-} from '@/lib/commands/catalog';
+import { findCatalogEntry, type CommandName } from '@/lib/commands/catalog';
 import { collectionCommand } from '@/lib/commands/collection';
 import { cookiesCommand } from '@/lib/commands/cookies';
 import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
@@ -21,9 +18,7 @@ import type { CommandResult } from '@/lib/commands/types';
 
 export type { CommandAction, CommandResult } from '@/lib/commands/types';
 
-type CommandHandler = (
-	args: string[],
-) => CommandResult | Promise<CommandResult>;
+type CommandHandler = (args: string[]) => CommandResult | Promise<CommandResult>;
 
 const handlers: Record<CommandName, CommandHandler> = {
 	help: (args) => {
@@ -100,10 +95,7 @@ export async function runCommand(line: string): Promise<CommandResult> {
 	const entry = findCatalogEntry(command);
 
 	if (!entry) {
-		return fail(
-			`Unknown command: ${command}`,
-			'Type help (or h) for available commands.',
-		);
+		return fail(`Unknown command: ${command}`, 'Type help (or h) for available commands.');
 	}
 
 	return handlers[entry.name](args);

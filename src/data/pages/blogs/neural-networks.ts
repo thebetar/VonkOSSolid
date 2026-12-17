@@ -1,13 +1,13 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "23",
+	id: '23',
 	numericId: 23,
-	slug: "neural-networks",
-	title: "Neural Networks: A Beginner’s Guide 🧠",
-	description: "",
-	date: "2025-02-28",
-	link: "https://vonkprogramming.nl/blogs/neural-networks",
+	slug: 'neural-networks',
+	title: 'Neural Networks: A Beginner’s Guide 🧠',
+	description: '',
+	date: '2025-02-28',
+	link: 'https://vonkprogramming.nl/blogs/neural-networks',
 	content: `
 With the rise of AI, the concept of neural networks in computer
 science has grown significantly. But how do they actually work?

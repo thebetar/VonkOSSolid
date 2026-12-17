@@ -45,10 +45,7 @@ export type ParsedResumeArgs =
 	| { kind: 'error'; message: string; hint: string };
 
 export function parseResumeArgs(args: string[]): ParsedResumeArgs {
-	const { kept, hasFlag: download } = stripFlags(args, [
-		'--download',
-		'-d',
-	]);
+	const { kept, hasFlag: download } = stripFlags(args, ['--download', '-d']);
 	const { sub, rest } = getSubcommand(kept, 'help');
 
 	if (isHelpArg(sub)) {

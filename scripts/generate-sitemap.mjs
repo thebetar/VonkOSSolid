@@ -23,9 +23,9 @@ const STATIC_ROUTES = [
 ];
 
 function extractBlogs() {
-	const files = fs.readdirSync(BLOGS_DIR).filter(
-		(file) => file.endsWith('.ts') && !SKIP_BLOG_FILES.has(file),
-	);
+	const files = fs
+		.readdirSync(BLOGS_DIR)
+		.filter((file) => file.endsWith('.ts') && !SKIP_BLOG_FILES.has(file));
 
 	const blogs = [];
 	for (const file of files) {

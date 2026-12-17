@@ -1,13 +1,13 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "22",
+	id: '22',
 	numericId: 22,
-	slug: "how-the-internet-works",
-	title: "How the internet works 🌐",
-	description: "",
-	date: "2025-02-11",
-	link: "https://vonkprogramming.nl/blogs/how-the-internet-works",
+	slug: 'how-the-internet-works',
+	title: 'How the internet works 🌐',
+	description: '',
+	date: '2025-02-11',
+	link: 'https://vonkprogramming.nl/blogs/how-the-internet-works',
 	content: `
 Recently, I finished my third semester at Politechnika Warszawska.
   During this semester, one of my courses covered how computer networks

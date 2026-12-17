@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "26",
+	id: '26',
 	numericId: 26,
-	slug: "iot-hobby",
-	title: "The wonderful world of IoT: The perfect hobby for tech enthusiasts 👨‍💻",
-	description: "Over the last months I have been getting more and more interested in creating all kinds of IoT projects. It started with a christmas decoration last christmas but has turned into a full hobby. Home automations are already being built which will hopefully make life easier and more fun!",
-	date: "2025-07-05",
-	link: "https://vonkprogramming.nl/blogs/iot-hobby",
+	slug: 'iot-hobby',
+	title: 'The wonderful world of IoT: The perfect hobby for tech enthusiasts 👨‍💻',
+	description:
+		'Over the last months I have been getting more and more interested in creating all kinds of IoT projects. It started with a christmas decoration last christmas but has turned into a full hobby. Home automations are already being built which will hopefully make life easier and more fun!',
+	date: '2025-07-05',
+	link: 'https://vonkprogramming.nl/blogs/iot-hobby',
 	content: `
 Lately, I’ve been diving into all kinds of projects using
   microcontrollers. These are small boards with a processor and

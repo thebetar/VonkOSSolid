@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "15",
+	id: '15',
 	numericId: 15,
-	slug: "being-bored",
-	title: "The power of boredom 🤯",
-	description: "Have you ever noticed that you come up with the best ideas when you are bored? In this blog post I will talk about the power of boredom and how you can use it to your advantage.",
-	date: "2024-09-21",
-	link: "https://vonkprogramming.nl/blogs/being-bored",
+	slug: 'being-bored',
+	title: 'The power of boredom 🤯',
+	description:
+		'Have you ever noticed that you come up with the best ideas when you are bored? In this blog post I will talk about the power of boredom and how you can use it to your advantage.',
+	date: '2024-09-21',
+	link: 'https://vonkprogramming.nl/blogs/being-bored',
 	content: `
 Being bored doesn’t feel good, but with a smartphone in hand and
 endless ways to combat it, boredom has become a rarity. We can scroll

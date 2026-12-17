@@ -100,9 +100,7 @@ export const projects: ProjectEntry[] = [
 	{
 		id: 'encrypted-messaging',
 		title: 'Encrypted replicated messaging',
-		description: clean(
-			'Distributed CLI messaging with encrypted messages between nodes.',
-		),
+		description: clean('Distributed CLI messaging with encrypted messages between nodes.'),
 		githubUrl: 'https://github.com/thebetar/EncryptedMessageExchange',
 		language: 'javascript',
 		sortDate: '2024-10',
@@ -110,9 +108,7 @@ export const projects: ProjectEntry[] = [
 	{
 		id: 'zenunet',
 		title: 'ZenuNet',
-		description: clean(
-			'Easy neural-network configuration — React.js and PHP web app.',
-		),
+		description: clean('Easy neural-network configuration — React.js and PHP web app.'),
 		liveUrl: 'https://zenunet.nl/',
 		language: 'javascript',
 		sortDate: '2024-06',
@@ -268,9 +264,7 @@ export function listProjects(page: number): { lines: string[]; page: number } {
 			const lines = [titleLine];
 
 			if (project.description) {
-				lines.push(
-					...wrapIndented(project.description).map((line) => `  ${color.white(line)}`),
-				);
+				lines.push(...wrapIndented(project.description).map((line) => `  ${color.white(line)}`));
 			}
 
 			if (project.githubUrl) {

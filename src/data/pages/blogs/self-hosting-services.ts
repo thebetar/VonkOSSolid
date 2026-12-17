@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "31",
+	id: '31',
 	numericId: 31,
-	slug: "self-hosting-services",
-	title: "Self-Hosting Unlocked 🚀",
-	description: "Self-hosting services has been a passion of mine for a while now. Recently, I took that passion a step further by building a custom Raspberry Pi cluster, utilizing orchestration tools to manage and distribute services across it. But why go down the rabbit hole of self-hosting? In this blog post, I discuss the various self-hosted services I have built and how they can provide value to others.",
-	date: "2025-12-04",
-	link: "https://vonkprogramming.nl/blogs/self-hosting-services",
+	slug: 'self-hosting-services',
+	title: 'Self-Hosting Unlocked 🚀',
+	description:
+		'Self-hosting services has been a passion of mine for a while now. Recently, I took that passion a step further by building a custom Raspberry Pi cluster, utilizing orchestration tools to manage and distribute services across it. But why go down the rabbit hole of self-hosting? In this blog post, I discuss the various self-hosted services I have built and how they can provide value to others.',
+	date: '2025-12-04',
+	link: 'https://vonkprogramming.nl/blogs/self-hosting-services',
 	content: `
 Self-hosting services has been a passion of mine for a while now.
   Recently, I took that passion a step further by building a custom

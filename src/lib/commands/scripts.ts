@@ -44,17 +44,11 @@ function formatValue(value: unknown): string {
 }
 
 function formatLogArgs(args: unknown[]): string {
-	return args
-		.map((arg) => (typeof arg === 'string' ? arg : formatValue(arg)))
-		.join(' ');
+	return args.map((arg) => (typeof arg === 'string' ? arg : formatValue(arg))).join(' ');
 }
 
 function replBanner(name: string | null, loaded: string[]): string[] {
-	const lines = [
-		heading('Scripts'),
-		'',
-		muted('Leave with .exit or Ctrl+C'),
-	];
+	const lines = [heading('Scripts'), '', muted('Leave with .exit or Ctrl+C')];
 
 	if (name) {
 		lines.push(muted(`Script: ${name}`));
@@ -266,12 +260,7 @@ function runScript(name: string | undefined): CommandResult {
 	}
 
 	const sourceLines = code.split('\n');
-	const out = [
-		heading('Scripts'),
-		'',
-		muted(`Running: ${name}`),
-		'',
-	];
+	const out = [heading('Scripts'), '', muted(`Running: ${name}`), ''];
 	const executed: string[] = [];
 
 	for (const sourceLine of sourceLines) {

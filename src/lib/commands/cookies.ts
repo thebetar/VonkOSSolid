@@ -67,8 +67,5 @@ export function cookiesCommand(args: string[]): CommandResult {
 		);
 	}
 
-	return fail(
-		`Unknown cookies command: ${sub}`,
-		'Try: cookies help',
-	);
+	return fail(`Unknown cookies command: ${sub}`, 'Try: cookies help');
 }

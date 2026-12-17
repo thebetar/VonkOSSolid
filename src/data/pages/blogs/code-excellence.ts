@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "1",
+	id: '1',
 	numericId: 1,
-	slug: "code-excellence",
-	title: "How to achieve code excellence",
-	description: "What are the key principles of code excellence? What rules to adhere to and what tools to use? This blog post will delve deep into the world of writing excellent code, click read more to find out.",
-	date: "2024-04-24",
-	link: "https://vonkprogramming.nl/blogs/code-excellence",
+	slug: 'code-excellence',
+	title: 'How to achieve code excellence',
+	description:
+		'What are the key principles of code excellence? What rules to adhere to and what tools to use? This blog post will delve deep into the world of writing excellent code, click read more to find out.',
+	date: '2024-04-24',
+	link: 'https://vonkprogramming.nl/blogs/code-excellence',
 	content: `
 Being able to solve problems is a very important part of being a
   developer, but we have all ran into the problem that when we go back

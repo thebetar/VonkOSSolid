@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "36",
+	id: '36',
 	numericId: 36,
-	slug: "password-policy",
-	title: "What is a good password? 🔒",
-	description: "Passwords are the key to your online identity and data. In this blog, I will explain what makes a good password, why using just one password is risky, and how a password manager can help you stay secure in an increasingly dangerous online world.",
-	date: "2026-05-21",
-	link: "https://vonkprogramming.nl/blogs/password-policy",
+	slug: 'password-policy',
+	title: 'What is a good password? 🔒',
+	description:
+		'Passwords are the key to your online identity and data. In this blog, I will explain what makes a good password, why using just one password is risky, and how a password manager can help you stay secure in an increasingly dangerous online world.',
+	date: '2026-05-21',
+	link: 'https://vonkprogramming.nl/blogs/password-policy',
 	content: `
 [Image: Secure]
 

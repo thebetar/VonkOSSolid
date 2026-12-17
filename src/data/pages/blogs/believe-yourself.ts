@@ -1,13 +1,14 @@
 import type { BlogEntry } from './types';
 
 const blog: BlogEntry = {
-	id: "7",
+	id: '7',
 	numericId: 7,
-	slug: "believe-yourself",
-	title: "The benefit of believing in yourself 🤩",
-	description: "Why are all these motivational guru's so successful in conveying their message. I have also had a period in my life where I was susceptible to these kind of voices and what I have noticed; Is that it works very well in achieving more in life! It might sound weird because a lot of the time they also try to sell you some weird course which does not work. But the effect of believing that you will be able to achieve greatness is a very powerful",
-	date: "2024-06-15",
-	link: "https://vonkprogramming.nl/blogs/believe-yourself",
+	slug: 'believe-yourself',
+	title: 'The benefit of believing in yourself 🤩',
+	description:
+		"Why are all these motivational guru's so successful in conveying their message. I have also had a period in my life where I was susceptible to these kind of voices and what I have noticed; Is that it works very well in achieving more in life! It might sound weird because a lot of the time they also try to sell you some weird course which does not work. But the effect of believing that you will be able to achieve greatness is a very powerful",
+	date: '2024-06-15',
+	link: 'https://vonkprogramming.nl/blogs/believe-yourself',
 	content: `
 Why are all these motivational guru's so successful in conveying
 their message. I have also had a period in my life where I was
