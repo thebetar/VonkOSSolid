@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Matrices are often considered as a pain during your studies, but they are actually used everywhere! 3D rendering, neural networks and simulations all use matrices to perform their calculations. In this blog I will explain how they work and where they are used.',
 	date: '2025-07-11',
+	tags: ['innovation', 'development'],
 	link: 'https://vonkprogramming.nl/blogs/matrices',
 	images: [
 		'https://www.mathsisfun.com/algebra/images/matrix-multiply-a.svg',

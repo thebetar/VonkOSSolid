@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"Version control is a powerful tool that can help you manage your codebase more effectively. In this blog post, I'll discuss some advanced version control techniques that can help you unlock the full power of version control and take your development workflow to the next level.",
 	date: '2024-10-12',
+	tags: ['development', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/version-control',
 	content: `
 Version control is a tool that most developers use, but are we really

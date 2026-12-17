@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"Development teams are often too focussed on the products they work on directly and don't stop to consider who the users are and where the product fits in to the bigger system and what stacks are used that are closely related to the product. In this blog post I will talk about how I deal with understanding this context and how I am often able to communicate with team that work in completely different stacks.",
 	date: '2024-07-05',
+	tags: ['development', 'business', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/connected-stacks',
 	content: `
 It often happens that within larger organisations teams work on a

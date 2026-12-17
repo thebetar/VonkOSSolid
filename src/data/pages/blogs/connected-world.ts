@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"In today's interconnected world, having a strong network is as crucial as being skilled, as connections can open doors to opportunities that talent alone might not. By leveraging both local and digital networks, you can enhance your professional reach and position yourself for greater success.",
 	date: '2024-08-31',
+	tags: ['lifestyle', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/connected-world',
 	content: `
 In today's interconnected world, having a strong network is more

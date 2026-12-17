@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Do you have the feeling that programming full time as a job has reduced your appreciation of programming? Or are you just curious about the opinions of another lover of programming. In this blog I discuss why I love programming and how I will keep loving it.',
 	date: '2024-06-28',
+	tags: ['development', 'lifestyle', 'innovation'],
 	link: 'https://vonkprogramming.nl/blogs/love-programming',
 	content: `
 Do you still remember that first piece of code you wrote? I do, I was

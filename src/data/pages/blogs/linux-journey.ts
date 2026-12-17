@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'In this blog post, I will share my journey of switching from Windows to Linux, the challenges I faced, and the benefits I have experienced since making the switch.',
 	date: '2025-06-06',
+	tags: ['lifestyle', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/linux-journey',
 	images: [
 		'https://news.microsoft.com/wp-content/uploads/prod/sites/58/2021/10/Wondows-11-Start.jpg',

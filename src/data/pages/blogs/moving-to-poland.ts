@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'In this blog post I will describe my experience with moving from the Netherlands to Poland. I will describe the challenges I faced and how I tackled them and how I think someone else could tackle them just the same.',
 	date: '2024-08-10',
+	tags: ['lifestyle', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/moving-to-poland',
 	content: `
 From 2020 to 2023 I worked as a software developer and enjoyed my work

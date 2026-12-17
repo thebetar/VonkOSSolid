@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BASE_URL = 'https://vonkprogramming.nl';
 const SITEMAP_PATH = path.join(__dirname, '../public/sitemap.xml');
 const BLOGS_DIR = path.join(__dirname, '../src/data/pages/blogs');
+const NOW_PATH = path.join(__dirname, '../src/data/pages/now.ts');
 const SKIP_BLOG_FILES = new Set(['index.ts', 'types.ts']);
 
 const TODAY = new Date().toISOString().split('T')[0];
@@ -21,6 +22,18 @@ const STATIC_ROUTES = [
 	{ loc: '/education', priority: '0.5', changefreq: 'yearly' },
 	{ loc: '/contact', priority: '0.6', changefreq: 'yearly' },
 ];
+
+/** The /now page changes when its `nowUpdated` date does. */
+function nowRoute() {
+	const updated = fs
+		.readFileSync(NOW_PATH, 'utf8')
+		.match(/nowUpdated = '(\d{4}-\d{2}-\d{2})'/)?.[1];
+	if (!updated) {
+		throw new Error('Missing nowUpdated in now.ts');
+	}
+
+	return { loc: '/now', lastmod: updated, priority: '0.6', changefreq: 'monthly' };
+}
 
 function extractBlogs() {
 	const files = fs
@@ -61,6 +74,7 @@ function buildUrl({ loc, lastmod, changefreq, priority }) {
 function generateSitemap() {
 	const entries = [
 		...STATIC_ROUTES.map((route) => buildUrl({ ...route, lastmod: TODAY })),
+		buildUrl(nowRoute()),
 		...extractBlogs().map((blog) =>
 			buildUrl({
 				...blog,

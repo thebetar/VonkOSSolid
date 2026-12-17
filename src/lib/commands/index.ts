@@ -4,6 +4,7 @@ import { listBlogs, showBlog, showLatestBlog } from '@/data/pages/blogs';
 import { showContact } from '@/data/pages/contact';
 import { listEducation, showEducation } from '@/data/pages/education';
 import { listExperience, showExperience } from '@/data/pages/experience';
+import { showNow } from '@/data/pages/now';
 import { listProjects, showProject } from '@/data/pages/projects';
 import { type CommandName, findCatalogEntry } from '@/lib/commands/catalog';
 import { collectionCommand } from '@/lib/commands/collection';
@@ -29,6 +30,7 @@ const handlers: Record<CommandName, CommandHandler> = {
 	help: (args) => (args[0] ? commandHelpResult(args[0]) : ok(getHelpText())),
 	about: staticPage('about', showAbout),
 	contact: staticPage('contact', showContact),
+	now: staticPage('now', showNow),
 	subscribe: subscribeCommand,
 	cookies: cookiesCommand,
 	blog: (args) =>

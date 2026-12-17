@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'A beginner-friendly guide demystifying everyday internet terminology. Learn how networks, IP addresses, DNS, firewalls, HTTPS, and VPNs actually work to keep you connected and secure online.',
 	date: '2026-04-26',
+	tags: ['development', 'education'],
 	link: 'https://vonkprogramming.nl/blogs/basic-internet-terms',
 	images: [
 		'/assets/images/blogs/basic-internet-terms/network-diagram.webp',

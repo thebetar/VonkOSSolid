@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"Artificial Intelligence, you've probably heard this term over a thousand times already. But what is the current state of the technology? Where is it going? What are the good and the bad things about it? In my latest blog I talk about my views on this topic and dive into what I think the technology can do now, and what it will be able to do in the near future.",
 	date: '2025-10-18',
+	tags: ['innovation', 'development'],
 	link: 'https://vonkprogramming.nl/blogs/ai-thoughts',
 	images: [
 		'/assets/images/blogs/ai-thoughts/intro.webp',

@@ -90,6 +90,12 @@ export function collapseWhitespace(text: string): string {
 	return text.replace(/\s+/g, ' ').trim();
 }
 
+/** The first sentence of `text` (up to the first `.`, `!` or `?` followed by a space or the end). */
+export function firstSentence(text: string): string {
+	const normalized = collapseWhitespace(text);
+	return /^.*?[.!?](?=\s|$)/.exec(normalized)?.[0] ?? normalized;
+}
+
 /** Split a word that is longer than a line into line-sized pieces. */
 function breakWord(word: string, maxWidth: number): string[] {
 	const parts: string[] = [];

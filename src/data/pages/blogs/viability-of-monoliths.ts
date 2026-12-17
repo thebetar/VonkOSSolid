@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Is kubernetes really the greatest invention of all time? Are AWS and Azure really going to scale infinetely? Maybe there is still a place in this world for monoliths and dedicated servers. In this blog I talk about my views on this topic and how I think that monoliths are still a viable option for a lot of companies.',
 	date: '2024-07-13',
+	tags: ['development'],
 	link: 'https://vonkprogramming.nl/blogs/viability-of-monoliths',
 	content: `
 Cloud services like AWS and Microsoft Azure are very popular nowadays

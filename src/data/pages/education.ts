@@ -39,7 +39,7 @@ export const education: EducationEntry[] = [
 		summary: "Bachelor's in Software Engineering, plus a minor in entrepreneurship.",
 		description: [
 			"Bachelor's degree, Software Engineering",
-			'After high school I studied software engineering at Windesheim Flevoland, worked on various projects, and completed a minor in entrepreneurship.',
+			'After my highschool I decided to study software engineering at Windesheim Flevoland. I have learned a lot about software engineering and have worked on various projects. I have also done a minor in entrepreneurship.',
 		],
 	},
 	{
@@ -51,8 +51,21 @@ export const education: EducationEntry[] = [
 		sortDate: '2016-08',
 		summary: 'Cambridge English C1 proficiency certificate.',
 		description: [
-			'A certificate proving English proficiency at C1 level.',
+			'A certificate proving my English proficiency at the highest level. I have taken the test to prove my English proficiency and to be able to study in English.',
 			'Issued by Cambridge English Language Assessment.',
+		],
+	},
+	{
+		id: 'aws-developer',
+		name: 'AWS Certified Developer - Associate',
+		location: 'Online',
+		startDate: 'Sep 2026',
+		endDate: 'Sep 2026',
+		sortDate: '2026-09',
+		summary: 'AWS Certified Developer - Associate certification.',
+		description: [
+			'AWS Certified Developer - Associate certification',
+			'Issued by Amazon Web Services.',
 		],
 	},
 	{
@@ -100,7 +113,7 @@ export const education: EducationEntry[] = [
 		sortDate: '2020-07',
 		summary: 'Ongoing courses across Vue, React, Node, MongoDB, Express and more.',
 		description: [
-			'I keep skills up to date with courses on Vue.js, React, Node.js, MongoDB, Express.js, and more.',
+			'I like to keep my skills up to date by taking various courses on Udemy. I have completed courses on Vue.js, React, Node.js, MongoDB, Express.js, and many more.',
 			'Issued by Udemy.',
 		],
 	},

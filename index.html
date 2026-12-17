@@ -152,12 +152,26 @@
 				</section>
 
 				<!-- STATIC_CONTENT_START -->
+				<pre><span class="prompt">guest@VonkOS:~$</span> now</pre>
+				<section>
+					<h2>Now</h2>
+					<ul>
+						<li><a href="https://github.com/thebetar/hive-mcp-demo">Hive MCP Demo</a><p>I am building a small demo of how an AI agent can use a federated GraphQL API through the Model Context Protocol (MCP): a web shop with products, reviews and orders subgraphs behind Hive Gateway.</p></li>
+						<li><a href="/blogs/christmas-show-2026">A Christmas show on an Arduino</a><p>My yearly Christmas project with microcontrollers: a show on an Arduino Uno with LEDs, beepers and a small screen, built together with Claude.</p></li>
+						<li><a href="https://github.com/thebetar/turms-word-transcoder">Turms Word Transcoder</a><p>A small word encoder and decoder in Go, to understand how word embeddings like Word2Vec work.</p></li>
+						<li><a href="/projects">This website</a><p>Adding a search and tag filter to the blog, related posts, an RSS feed and pre-rendered pages for search engines and link previews.</p></li>
+						<li><a href="/blogs">Writing</a><p>Writing blogs about the things I build and learn, lately about AI agents and MCP.</p></li>
+					</ul>
+				</section>
+
 				<pre><span class="prompt">guest@VonkOS:~$</span> experience list</pre>
 				<section>
 					<h2>Experience</h2>
 					<ul>
+						<li><a href="/experience/lab-digital">Lab Digital</a><p>At Lab Digital, I work as a senior full stack engineer on various projects for Lab Digital's customers.</p></li>
 						<li><a href="/experience/mikrocloud">Mikrocloud</a><p>Lead developer on an SD-WAN platform for Mikrotik RouterOS devices (Laravel/Vapor, Nuxt.js, AWS).</p></li>
-						<li><a href="/experience/webshopimporter">Webshopimporter</a><p>Lead developer syncing supplier data to Shopify, WooCommerce, Magento and more; migrating CodeIgniter → Django.</p></li>
+						<li><a href="/experience/wisepim">WISEPIM</a><p>At WISEPIM, I worked as a full stack developer on both the frontend and the backend of their PIM.</p></li>
+						<li><a href="/experience/webshopimporter">Webshopimporter</a><p>At Webshopimporter, I was the lead developer managing the entire application that synchronises supplier data to different e-commerce platforms.</p></li>
 						<li><a href="/experience/swiftsync">Swiftsync</a><p>Custom client solutions with Django, NiceGUI and Playwright — dashboards, scraping and product sync.</p></li>
 						<li><a href="/experience/chary-solutions">Chary Solutions</a><p>Marketing integrations for Klaviyo, custom GTM tracking, and internal Gemini-powered automations.</p></li>
 						<li><a href="/experience/spar">SPAR</a><p>Big-data parsing and mapping for a major Dutch retailer using Azure, Pandas and PySpark.</p></li>
@@ -176,6 +190,8 @@
 				<section>
 					<h2>Blog</h2>
 					<ul>
+						<li><a href="/blogs/christmas-show-2026">Electronics made easy: building a Christmas show with Claude 🎄</a><p>For my yearly Christmas project with microcontrollers I built a Christmas show on an Arduino Uno, together with Claude. I came up with the ideas, and the agent drew the wiring diagram, wrote all the code and answered every question I had, like how you actually choose a resistor. In this blog I explain how easy and fun this made it, and why I think anyone can now build projects like this and learn about electronics along the way.</p></li>
+						<li><a href="/blogs/mcp-tools">Supercharging your AI using MCP tools 🔌</a><p>Most of us already use AI every day, but we are often still the ones copying messages, user stories and notes into a chat window and writing long prompts to explain the situation. The Model Context Protocol (MCP) changes this by connecting your AI agent directly to the tools where your work lives. In this blog I explain what MCP is, how it connects your e-mail, task board and meetings to your agent, what work is left for us and what to be careful with.</p></li>
 						<li><a href="/blogs/opening-the-black-box">Opening the Black Box 📦</a><p>Understanding concepts like TCP, messaging queues, and encryption on a conceptual level is often enough for day-to-day work. But once you try to recreate them yourself, you quickly realise how much more ingenious these tools really are. In this blog, I share what I've learned by opening the black box and building my own versions of the fundamentals we use every day.</p></li>
 						<li><a href="/blogs/password-policy">What is a good password? 🔒</a><p>Passwords are the key to your online identity and data. In this blog, I will explain what makes a good password, why using just one password is risky, and how a password manager can help you stay secure in an increasingly dangerous online world.</p></li>
 						<li><a href="/blogs/basic-internet-terms">Making Sense of the Web, a guide to basic internet terms 🌐</a><p>A beginner-friendly guide demystifying everyday internet terminology. Learn how networks, IP addresses, DNS, firewalls, HTTPS, and VPNs actually work to keep you connected and secure online.</p></li>
@@ -220,32 +236,48 @@
 				<section>
 					<h2>Projects</h2>
 					<ul>
-						<li><a href="/projects/vonk-utils">Vonk Utils</a><p>Monorepo of small projects recreating well-known tools and protocols — compression, hashing, messaging, databases, proxies, and more — mostly in C, C++, Go, and TypeScript. Includes abeona-proxy, chronos-cron, mimir-cache, janus-zip, kwik-mq, pheme-protocol, NetworkSpeedTest, SparkTracker, VonkHash, VonkEncrypt, VonkDB, VonkListTree, VonkEditor, and VonkCountGame.</p></li>
-						<li><a href="/projects/vonk-wifi-scan">Vonk Wifi Scan</a><p>Scan each WiFi channel using promiscuous mode to find the quietest channel for your network.</p></li>
-						<li><a href="/projects/vonkserver">VonkServer (home automation)</a><p>A simple C web server used as the hub for home automation on a Raspberry Pi with ESP32 sensors.</p></li>
-						<li><a href="/projects/assistai">AssistAI</a><p>RAG tool that uses notes as context — foundation for an AI note-taking app.</p></li>
-						<li><a href="/projects/portfolio-solid">Portfolio website (Solid)</a><p>This portfolio, built with SolidJS (now presented as VonkOS).</p></li>
-						<li><a href="/projects/spectrum-x86">x86 assembly</a><p>Master's coursework and practice for x86 assembly.</p></li>
-						<li><a href="/projects/risc-v-assembly">Risc-V assembly</a><p>Master's coursework and practice for RISC-V assembly.</p></li>
-						<li><a href="/projects/resilient-hosting">Resilient hosting</a><p>Docker Compose setup showcasing replication and fail-safes when a container crashes.</p></li>
-						<li><a href="/projects/encrypted-messaging">Encrypted replicated messaging</a><p>Distributed CLI messaging with encrypted messages between nodes.</p></li>
-						<li><a href="/projects/zenunet">ZenuNet</a><p>Easy neural-network configuration — React.js and PHP web app.</p></li>
-						<li><a href="/projects/vonk-count-game">VonkCountGame</a><p>A simple counting game built to practise C++.</p></li>
-						<li><a href="/projects/vonk-maze">VonkMaze</a><p>A maze game built to practise C++.</p></li>
-						<li><a href="/projects/vonk-encrypt">VonkEcrypt</a><p>CLI file encrypt/decrypt tool for C++ and cryptography practice.</p></li>
-						<li><a href="/projects/vonk-list-tree">VonkListTree</a><p>CLI directory tree tool for C++ and data-structure practice.</p></li>
-						<li><a href="/projects/vonk-db">VonkDB</a><p>Simple CSV-backed database for C++ practice.</p></li>
-						<li><a href="/projects/vonk-hash">VonkHash</a><p>Simple hash CLI for checksums — C and cryptography practice.</p></li>
-						<li><a href="/projects/arduino-christmas">ArduinoChristmas</a><p>Soldered Christmas tree with speaker and lights controlled by timer or button.</p></li>
-						<li><a href="/projects/portfolio-astro">Portfolio website (Astro)</a><p>Previous portfolio website built with Astro.</p></li>
-						<li><a href="/projects/advent-of-code">Advent of code</a><p>Yearly Advent of Code solutions in Go, Python and JavaScript.</p></li>
+						<li><a href="/projects/hive-mcp-demo">Hive MCP Demo</a><p>Hive MCP Demo shows how an AI agent can use a federated GraphQL API through the Model Context Protocol (MCP). It is a small web shop with products, reviews and orders subgraphs behind Hive Gateway, where every tool the agent can call is just a GraphQL operation with an @mcpTool directive. The agent logs in as you with OAuth, and the gateway checks the token and only passes your user id on to the subgraphs. I wrote it in TypeScript on Bun, and it runs with Docker Compose.</p></li>
+						<li><a href="/projects/steno-bot">steno-bot</a><p>steno-bot is a Telegram bot that transcribes and summarises voice messages. It runs in Docker, so anywhere from a Raspberry Pi to a laptop or server. Send it a voice message, audio file or video note in English, Dutch or Polish, and it transcribes the audio locally with whisper.cpp, writes a summary with Claude and replies with both, and can also email them. Only Telegram users on an allow list can use it, and recordings wait in a queue so it handles one at a time. I wrote it in TypeScript for Node.js.</p></li>
+						<li><a href="/projects/arduino-christmas-show-2026">Arduino Christmas Show 2026</a><p>Arduino Christmas Show 2026 is a Christmas show on an Arduino Uno. Three beepers play four Christmas songs in three voices, six LEDs blink along with the notes of the tune, and a small OLED screen shows Christmas wishes in English, Polish and Dutch. Pressing the button starts the next song.</p></li>
+						<li><a href="/projects/turms-word-transcoder">Turms Word Transcoder</a><p>Turms Word Transcoder is a small word encoder and decoder that I wrote in Go to understand how word embeddings like Word2Vec work. A tiny neural network learns to predict the next word, and in doing so learns a set of numbers for every word, so that words used in the same way get similar numbers. It is trained on Homer's Iliad and Odyssey, where Achilles ends up closest to Priam, Agamemnon and Patroclus.</p></li>
+						<li><a href="/projects/nabu">Nabu</a><p>Nabu is a small CLI for sending messages to other devices on your local network. It scans the networks you choose for other peers every minute and lets you chat with them directly, without a central server or internet connection. It is written in TypeScript and runs on Bun without any runtime dependencies.</p></li>
+						<li><a href="/projects/vonk-utils">vonk-utils</a><p>vonk-utils is a collection of small projects for exploring how specific concepts work, like compression, hashing, messaging and databases. Each project has its own repository and is included as a git submodule, from Turms Word Transcoder and Janus Zip to VonkHash and VonkDB. Most of them are written in Go, C or C++, and I wrote about the idea behind it in my blog Opening the Black Box.</p></li>
+						<li><a href="/projects/mimir-cache">Mimir Cache</a><p>Mimir Cache is an in-memory HTTP caching service written in Go. It sits in front of another service and returns cached responses until their time to live expires, only calling the service behind it when needed.</p></li>
+						<li><a href="/projects/vonk-os">VonkOS</a><p>VonkOS is my portfolio website as a terminal in the browser. Instead of clicking through pages, you type commands like blog get latest, experience list or resume to read my blogs, experience, projects, skills and resume, and links like /blogs run the matching command. It also has a small JavaScript scratchpad. I built it with SolidJS, TypeScript and xterm.js.</p></li>
+						<li><a href="/projects/abeona-proxy">Abeona Proxy</a><p>Abeona Proxy is a reverse proxy with load balancing that I wrote in TypeScript to understand how tools like Nginx route traffic. Routes are configured in JSON and can spread requests over multiple services using round robin, weighted round robin or IP hash strategies.</p></li>
+						<li><a href="/projects/chronos-cron">Chronos Cron</a><p>Chronos Cron is a simple cron job runner written in TypeScript. Instead of the classic cron syntax, jobs are described in a JSON file and can run every minute, hour, day, week, month or year.</p></li>
+						<li><a href="/projects/janus-zip">Janus Zip</a><p>Janus Zip is a compression library I built in Go to explore how compression algorithms work. It uses Huffman coding to shrink the number of bits used for characters that occur more often.</p></li>
+						<li><a href="/projects/pheme-protocol">Pheme Protocol</a><p>Pheme Protocol is a TCP-like protocol written in Go on top of UDP. It uses a three-way handshake and ensures delivery by waiting for an acknowledgement for every packet and resending it when none arrives.</p></li>
+						<li><a href="/projects/kwik-mq">Kwik MQ</a><p>Kwik MQ is a lightweight message queue service written in Go. It aims to be fast and flexible without requiring a lot of system resources, and can run as a single binary or with Docker.</p></li>
+						<li><a href="/projects/spark-tracker">SparkTracker</a><p>SparkTracker is a lightweight and anonymous event tracking library for the web. With a single script tag it tracks page loads, button clicks, form submits and scroll depth, using a random anonymous ID instead of personal data. It also powers the analytics of this website.</p></li>
+						<li><a href="/projects/vonk-wifi-scan">Vonk Wifi Scan</a><p>Scan each WiFi channel using promiscuous mode to find the channel where the least packets are being sent. This can be used to find the best channel for your WiFi network.</p></li>
+						<li><a href="/projects/vonkserver">VonkServer (home automation)</a><p>With the VonkServer project I attempted to write my own simple web server using only C. I succeeded in this fairly quickly so I decided to find a good use case for it which became running it as the central hub for my home automation system. The web server runs on my raspberry pi while the sensors are read by an ESP32 which sends the data every 20 minutes to the web server.</p></li>
+						<li><a href="/projects/git-backup">GitBackup</a><p>GitBackup is a minimal Docker Compose setup that mirrors all your GitHub repositories to a self-hosted Gitea instance. I run it on a Raspberry Pi 5 so I always have a copy of my code, even if I lose access to my GitHub account.</p></li>
+						<li><a href="/projects/assistai">AssistAI</a><p>AssistAI is a tool that I created that uses RAG to take context from the notes that exist in one's application. This will be the base of a note-taking app that I am working on that will integrate AI to quickly search your notes or create new notes based on quick scribbles from the user.</p></li>
+						<li><a href="/projects/portfolio-solid">Portfolio website (Solid)</a><p>This is my portfolio website that I created using SolidJS. It is a simple website that showcases my skills and projects. It is a simple website but it was a good exercise to practice my SolidJS skills and learn more about web development.</p></li>
+						<li><a href="/projects/spectrum-x86">x86 assembly</a><p>During my master's studies at Politechnika Warszawska, I had multiple exercises, a project and a test about x86 assembly. For this purpose I have grouped the exercises I made, the project and multiple exercises I made to practise my x86 assembly skills for the final test.</p></li>
+						<li><a href="/projects/risc-v-assembly">Risc-V assembly</a><p>During my master's studies at Politechnika Warszawska, I had multiple exercises, a project and a test about Risc-V assembly. For this purpose I have grouped the exercises I made, the project and multiple exercises I made to practise my Risc-V assembly skills for the final test.</p></li>
+						<li><a href="/projects/resilient-hosting">Resilient hosting</a><p>A simple docker compose setup which show cases the methodology to setup docker compose with replication and fail-safes for when a single container crashes.</p></li>
+						<li><a href="/projects/encrypted-messaging">Encrypted replicated messaging</a><p>Encrypted replicated messaging is a project I created to practise my skills in distributed systems and cryptography. The project is a simple command line tool that can send and receive messages between multiple nodes in a distributed system. The messages are encrypted using a simple key and can be decrypted by the recipient.</p></li>
+						<li><a href="/projects/spectrum-sensing">Spectrum Sensing</a><p>For my master's thesis I trained an AI model that predicts the occupancy of radio frequencies, making it easier to find a frequency with little interference, for instance for Wi-Fi in a crowded apartment block.</p></li>
+						<li><a href="/projects/zenunet">ZenuNet</a><p>ZenuNet is a project I started to create an easy way to create and configure neural networks making it accessible to everyone. It is a web application that was written using React.js and PHP.</p></li>
+						<li><a href="/projects/vonk-count-game">VonkCountGame</a><p>VonkCountGame is a simple game I made to practice my C++ skills. The game is a simple counting game where you have to count the number of objects on the screen. It is a simple game but it was a good exercise to practice my C++ skills.</p></li>
+						<li><a href="/projects/vonk-maze">VonkMaze</a><p>VonkMaze is a simple game I made to practice my C++ skills. The game is a simple maze game where you have to find your way through the maze. It is a simple game but it was a good exercise to practice my C++ skills.</p></li>
+						<li><a href="/projects/vonk-encrypt">VonkEcrypt</a><p>VonkEncrypt is a simple tool I created to practise both my skills in C++ and cryptography. The tool is a simple command line tool that can encrypt and decrypt files using a simple key. It is a simple tool but it was a good exercise to practice my C++ skills and learn more about cryptography.</p></li>
+						<li><a href="/projects/vonk-list-tree">VonkListTree</a><p>VonkListTree is a simple tool I created to practise both my skills in C++ and data structures. The tool is a simple command line tool that can create a tree structure from the current directory, it's subdirectories and files. It is a simple tool but it was a good exercise to practice my C++ skills and learn more about data structures.</p></li>
+						<li><a href="/projects/arduino-christmas">ArduinoChristmas</a><p>ArduinoChristmas was a project I created to practise my electrical engineering skills. I ordered a simple christmas tree that I had to solder myself and I added some extra addons like a small speaker and extra lights that would turn on based on a timer or button input.</p></li>
+						<li><a href="/projects/advent-of-code">Advent of code</a><p>Advent of code is a yearly coding challenge that I participate in. I have created a repository where I store my solutions to the challenges. The challenges are in Go and Python, but I also have some solutions in JavaScript.</p></li>
+						<li><a href="/projects/vonk-db">VonkDB</a><p>VonkDB is a simple database I created to practise both my skills in C++ and databases. The database contains a simple table structure using CSV to store every table.</p></li>
+						<li><a href="/projects/vonk-hash">VonkHash</a><p>VonkHash is a simple hash function I created to practise both my skills in C and cryptography. The hash function is a simple command line tool that can hash it's input and be used for checksums. It does not support a way to decrypt the hash.</p></li>
+						<li><a href="/projects/webserver-testing">Webserver Testing</a><p>Webserver Testing compares the same basic web server in Go (Gin), JavaScript (Express) and Python (Flask). Every server reads a JSON file of Pokémon on each request, converts the legendary flag and returns the list as JSON. I made it when I picked up Go, to see how the languages compare under load with the oha load-testing tool.</p></li>
+						<li><a href="/projects/portfolio-astro">Portfolio website (Astro)</a><p>This is my previous portfolio website that I created using Astro. It is a simple website that showcases my skills and projects. It is a simple website but it was a good exercise to practice my Astro skills and learn more about web development.</p></li>
 						<li><a href="/projects/voice-calculator">Voice calculator</a></li>
 						<li><a href="/projects/eslint-custom-rules">ESlint custom rules</a></li>
 						<li><a href="/projects/bun-vs-node">Bun vs Node</a></li>
 						<li><a href="/projects/fietstracker">FietsTracker</a></li>
 						<li><a href="/projects/klets">Klets</a></li>
 						<li><a href="/projects/deet">Deet</a></li>
-						<li><a href="/projects/fyndyr">Fyndyr</a></li>
+						<li><a href="/projects/fyndyr">Fyndyr</a><p>Fyndyr is an Android app that helps you find your friends in any crowd, even without signal. Hold up a giant flashing sign, chat with your group over Bluetooth without internet or an account, and follow a compass that points straight at your friend. It is built with Ionic, React and Capacitor and is available on the Google Play Store.</p></li>
 					</ul>
 				</section>
 
@@ -256,6 +288,7 @@
 						<li><a href="/education/masters-csn">Master's degree, Computer systems and networks</a><p>Warsaw University of Technology — thesis on Spectrum Sensing using Cognitive Radio (GPA 4.55/5).</p></li>
 						<li><a href="/education/hbo-ict">HBO-ICT, Windesheim Flevoland</a><p>Bachelor's in Software Engineering, plus a minor in entrepreneurship.</p></li>
 						<li><a href="/education/cambridge-c1">Cambridge English: C1</a><p>Cambridge English C1 proficiency certificate.</p></li>
+						<li><a href="/education/aws-developer">AWS Certified Developer - Associate</a><p>AWS Certified Developer - Associate certification.</p></li>
 						<li><a href="/education/aws-cloud">AWS cloud practitioner</a><p>AWS Cloud Practitioner certification.</p></li>
 						<li><a href="/education/scrum-master">Certified scrum master</a><p>ScrumFoundation Certified Scrum Master.</p></li>
 						<li><a href="/education/graph-developer">Graph Developer - Associate</a><p>Apollo Graph Developer Associate course.</p></li>
@@ -267,87 +300,106 @@
 				<section>
 					<h2>Skills</h2>
 					<ul>
-						<li>Dutch</li>
-						<li>English</li>
-						<li>Polish</li>
-						<li>Javascript</li>
+						<li>JavaScript</li>
 						<li>Python</li>
-						<li>Typescript</li>
-						<li>HTML</li>
+						<li>TypeScript</li>
 						<li>CSS</li>
-						<li>Bash</li>
+						<li>HTML</li>
 						<li>SQL</li>
+						<li>Bash</li>
 						<li>PHP</li>
-						<li>Go</li>
-						<li>C++</li>
 						<li>C</li>
+						<li>Go</li>
 						<li>Matlab</li>
+						<li>C++</li>
 						<li>Java</li>
+						<li>Vue.js</li>
+						<li>Express.js</li>
+						<li>React</li>
+						<li>Solid.js</li>
+						<li>Lit</li>
+						<li>Ionic</li>
+						<li>Angular</li>
+						<li>Flask</li>
+						<li>Tailwind CSS</li>
+						<li>Capacitor</li>
+						<li>NiceGUI</li>
+						<li>Laravel</li>
+						<li>Django</li>
+						<li>React Native</li>
+						<li>Astro</li>
+						<li>Nuxt.js</li>
+						<li>Svelte</li>
+						<li>Electron</li>
+						<li>Fastify</li>
+						<li>Nest.js</li>
+						<li>Next.js</li>
+						<li>Strapi</li>
 						<li>MongoDB</li>
 						<li>SQLite</li>
 						<li>MySQL</li>
 						<li>Redis</li>
-						<li>Postgres</li>
-						<li>Vue.js</li>
-						<li>Express.js</li>
-						<li>React</li>
-						<li>Lit</li>
-						<li>Solid.js</li>
-						<li>Flask</li>
-						<li>Angular</li>
-						<li>Ionic</li>
-						<li>Laravel</li>
-						<li>Django</li>
-						<li>NiceGUI</li>
-						<li>React Native</li>
-						<li>Electron</li>
-						<li>Astro</li>
-						<li>Svelte</li>
-						<li>Nuxt.js</li>
-						<li>Nest.js</li>
-						<li>Strapi</li>
-						<li>Git</li>
-						<li>Gemini</li>
-						<li>Sass</li>
-						<li>Klaviyo</li>
-						<li>Jest</li>
-						<li>ESLint</li>
-						<li>npm</li>
-						<li>PyTest</li>
-						<li>Chart.js</li>
-						<li>Cypress</li>
-						<li>Pandas</li>
-						<li>Puppeteer</li>
-						<li>Playwright</li>
-						<li>Stripe</li>
-						<li>PyTorch</li>
-						<li>PySpark</li>
-						<li>Prisma</li>
-						<li>Redux</li>
-						<li>i18next</li>
-						<li>Payload</li>
-						<li>Vim</li>
-						<li>Langchain</li>
+						<li>PostgreSQL</li>
 						<li>Docker</li>
+						<li>GitHub</li>
 						<li>Nginx</li>
-						<li>Github</li>
-						<li>Github Actions</li>
-						<li>Apache</li>
-						<li>Azure DevOps</li>
 						<li>AWS</li>
+						<li>GitHub Actions</li>
+						<li>Azure DevOps</li>
+						<li>Apache</li>
+						<li>Traefik</li>
+						<li>Ansible</li>
 						<li>Jenkins</li>
+						<li>OpenTelemetry</li>
+						<li>Git</li>
+						<li>npm</li>
+						<li>Jest</li>
+						<li>Gemini</li>
+						<li>Pandas</li>
+						<li>ESLint</li>
+						<li>Klaviyo</li>
+						<li>Sass</li>
+						<li>GraphQL</li>
+						<li>Chart.js</li>
+						<li>Puppeteer</li>
+						<li>Cypress</li>
+						<li>Vite</li>
+						<li>Claude Code</li>
+						<li>Playwright</li>
+						<li>PyTest</li>
+						<li>Stripe</li>
+						<li>MCP</li>
+						<li>Redux</li>
+						<li>Bun</li>
+						<li>i18next</li>
+						<li>Neovim</li>
+						<li>Payload</li>
+						<li>Prisma</li>
+						<li>Apollo</li>
+						<li>Biome</li>
+						<li>Langchain</li>
+						<li>PySpark</li>
+						<li>PyTorch</li>
+						<li>Storybook</li>
+						<li>Vitest</li>
 						<li>Lightspeed</li>
+						<li>WordPress</li>
 						<li>CCVShop</li>
 						<li>Magento</li>
-						<li>WooCommerce</li>
 						<li>Shopify</li>
-						<li>Wordpress</li>
-						<li>node.js</li>
+						<li>WooCommerce</li>
+						<li>Node.js</li>
+						<li>Windows</li>
+						<li>Debian</li>
 						<li>Linux</li>
 						<li>Ubuntu</li>
-						<li>Debian</li>
-						<li>Windows</li>
+						<li>macOS</li>
+						<li>Arduino</li>
+						<li>Raspberry Pi</li>
 						<li>Mikrotik RouterOS</li>
+						<li>Dutch</li>
+						<li>English</li>
+						<li>Polish</li>
 					</ul>
 				</section>
 				<!-- STATIC_CONTENT_END -->

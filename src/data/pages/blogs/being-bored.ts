@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Have you ever noticed that you come up with the best ideas when you are bored? In this blog post I will talk about the power of boredom and how you can use it to your advantage.',
 	date: '2024-09-21',
+	tags: ['lifestyle', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/being-bored',
 	content: `
 Being bored doesn’t feel good, but with a smartphone in hand and

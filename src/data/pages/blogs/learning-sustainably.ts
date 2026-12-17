@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Continuous learning is very important in the world of software engineering. But a pitfall a lot of people encounter is that they cannot stick to it. In this blog post I will delve into my personal journey with learning and my findings and tips.',
 	date: '2024-05-07',
+	tags: ['development', 'lifestyle', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/learning-sustainably',
 	content: `
 Learning is one of the cornerstones of becoming a good developer. A

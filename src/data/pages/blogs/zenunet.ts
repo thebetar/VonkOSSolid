@@ -7,6 +7,7 @@ const blog: BlogEntry = {
 	title: 'ZenuNet: An easy way to create your own neural network',
 	description: '',
 	date: '2025-04-18',
+	tags: ['development', 'innovation', 'product'],
 	link: 'https://vonkprogramming.nl/blogs/zenunet',
 	content: `
 AI and neural networks are everywhere, but actually creating one

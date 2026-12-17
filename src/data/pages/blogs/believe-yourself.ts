@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"Why are all these motivational guru's so successful in conveying their message. I have also had a period in my life where I was susceptible to these kind of voices and what I have noticed; Is that it works very well in achieving more in life! It might sound weird because a lot of the time they also try to sell you some weird course which does not work. But the effect of believing that you will be able to achieve greatness is a very powerful",
 	date: '2024-06-15',
+	tags: ['productivity', 'lifestyle', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/believe-yourself',
 	content: `
 Why are all these motivational guru's so successful in conveying

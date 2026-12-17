@@ -170,6 +170,14 @@ function section(command, title, items) {
 }
 
 function generateStaticContent() {
+	const now = extractObjectBlocks(path.join(__dirname, '../src/data/pages/now.ts'), 'nowItems').map(
+		(block) => ({
+			href: field(block, 'link'),
+			label: field(block, 'title'),
+			description: field(block, 'description'),
+		}),
+	);
+
 	const experience = extractObjectBlocks(
 		path.join(__dirname, '../src/data/pages/experience.ts'),
 		'experience',
@@ -212,6 +220,8 @@ function generateStaticContent() {
 
 	const html = [
 		START_MARKER,
+		section('now', 'Now', now),
+		'',
 		section('experience list', 'Experience', experience),
 		'',
 		section('blog list', 'Blog', blogs),

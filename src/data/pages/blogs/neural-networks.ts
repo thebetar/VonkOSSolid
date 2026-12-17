@@ -7,6 +7,7 @@ const blog: BlogEntry = {
 	title: 'Neural Networks: A Beginner’s Guide 🧠',
 	description: '',
 	date: '2025-02-28',
+	tags: ['development', 'innovation'],
 	link: 'https://vonkprogramming.nl/blogs/neural-networks',
 	images: ['/assets/images/blogs/neural-networks/simple_neural_network.jpg'],
 	content: `

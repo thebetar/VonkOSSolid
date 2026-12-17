@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Over the last months I have been getting more and more interested in creating all kinds of IoT projects. It started with a christmas decoration last christmas but has turned into a full hobby. Home automations are already being built which will hopefully make life easier and more fun!',
 	date: '2025-07-05',
+	tags: ['lifestyle', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/iot-hobby',
 	images: [
 		'/assets/images/blogs/iot-hobby/aliexpress-order.png',

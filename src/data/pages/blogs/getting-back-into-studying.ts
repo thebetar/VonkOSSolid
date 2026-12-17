@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"I have recently returned to university to pursue my master's degree after working for a three years. In this blog post, I'll share my experience and how working as a developer between my bachelor's and master's degrees has changed my perspective on studying and has made me a very motivated student.",
 	date: '2025-01-12',
+	tags: ['lifestyle', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/getting-back-into-studying',
 	content: `
 (Almost) everyone in the world goes to school when they are young. You

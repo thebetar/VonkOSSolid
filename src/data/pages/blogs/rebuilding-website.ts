@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Like every 1 to 2 years I recently decided to rebuild my website again using another framework. This time I chose to use Solid.js to replace my old Astro.js setup. In this blog post I will talk about my experience setting everything up and the reasons why I chose Solid.js.',
 	date: '2024-11-24',
+	tags: ['development', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/rebuilding-website',
 	content: `
 I recently recreated my website in a different technology stack. I do

@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'What are the key principles of code excellence? What rules to adhere to and what tools to use? This blog post will delve deep into the world of writing excellent code, click read more to find out.',
 	date: '2024-04-24',
+	tags: ['development', 'productivity', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/code-excellence',
 	content: `
 Being able to solve problems is a very important part of being a

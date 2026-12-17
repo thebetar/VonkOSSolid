@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Writing unit tests for all your code is not something every developer or company has the time or resources to do. However they can ensure that your code works as expected and prevent production issues. In this blog post I will discuss how using AI you can easily generate unit tests for your codebase and increase your test coverage with minimal effort.',
 	date: '2025-12-27',
+	tags: ['development', 'innovation', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/ai-unit-tests',
 	images: ['/assets/images/blogs/ai-unit-tests/clean-code.webp'],
 	content: `

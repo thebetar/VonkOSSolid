@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		"Specialization can feel like a strength, but is it always the best choice for developers? In this blog post, I'll discuss the benefits of broadening your focus and how over-specialization can limit your growth and opportunities.",
 	date: '2024-12-06',
+	tags: ['development', 'career'],
 	link: 'https://vonkprogramming.nl/blogs/over-specialization',
 	content: `
 The development world has changed significantly over the last few

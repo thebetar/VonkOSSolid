@@ -12,6 +12,7 @@ const COMMAND_CATALOG = [
 	{ name: 'help', aliases: ['h', '?'], kind: 'page' },
 	{ name: 'about', aliases: ['a'], kind: 'page' },
 	{ name: 'contact', aliases: ['c'], kind: 'page' },
+	{ name: 'now', aliases: ['n'], kind: 'page' },
 	{ name: 'subscribe', aliases: ['sub'], kind: 'page' },
 	{ name: 'cookies', aliases: ['cookie'], kind: 'page' },
 	{ name: 'blog', aliases: ['blogs', 'b'], path: 'blogs', kind: 'collection' },

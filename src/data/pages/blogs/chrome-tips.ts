@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Are you using Google Chrome for browsing the web? In this blog post I will show you some tips and tricks that will help you get the most out of your browsing experience',
 	date: '2024-11-08',
+	tags: ['productivity', 'lifestyle'],
 	link: 'https://vonkprogramming.nl/blogs/chrome-tips',
 	content: `
 Google Chrome is a widely used tool, the most used browser even. So

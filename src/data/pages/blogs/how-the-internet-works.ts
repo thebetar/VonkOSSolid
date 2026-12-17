@@ -7,6 +7,7 @@ const blog: BlogEntry = {
 	title: 'How the internet works 🌐',
 	description: '',
 	date: '2025-02-11',
+	tags: ['development', 'innovation'],
 	link: 'https://vonkprogramming.nl/blogs/how-the-internet-works',
 	content: `
 Recently, I finished my third semester at Politechnika Warszawska.

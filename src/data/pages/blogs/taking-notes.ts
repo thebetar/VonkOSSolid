@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Also experience forgetfulness every now and then? There is a solution! A superpower that is available to everyone, taking notes. In this blog post I will discuss how taking notes has changed my ability to remember.',
 	date: '2024-05-17',
+	tags: ['productivity', 'lifestyle'],
 	link: 'https://vonkprogramming.nl/blogs/taking-notes',
 	content: `
 The human brain is very good at being creative, but not as good at

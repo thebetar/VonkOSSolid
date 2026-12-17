@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Finding the right tool for the job can be difficult. Finding the optimal tool is even more difficult. In this blog post I go into my views on finding the right tool and what are important things to take into account.',
 	date: '2024-05-24',
+	tags: ['development', 'innovation', 'productivity'],
 	link: 'https://vonkprogramming.nl/blogs/finding-tools',
 	content: `
 Within the world of development a lot of people have very strong

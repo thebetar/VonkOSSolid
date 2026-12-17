@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Have you also noticed that software seems to have more and more bugs and big crashes seem to occur more often? In this blog post I will talk about the challenges that come with guaranteeing high code quality.',
 	date: '2024-07-27',
+	tags: ['development', 'innovation'],
 	link: 'https://vonkprogramming.nl/blogs/degradation-code-quality',
 	content: `
 Recently there was a big outage with the whole crowdstrike drama, but

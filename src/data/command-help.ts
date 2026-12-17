@@ -45,6 +45,13 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 		examples: ['contact'],
 	},
 	{
+		name: 'now',
+		summary: 'What I am working on now',
+		about: 'Current side projects, work on this site and upcoming writing.',
+		usage: [{ args: '', description: 'Show the now page' }],
+		examples: ['now'],
+	},
+	{
 		name: 'subscribe',
 		summary: 'Notify me of new blog posts',
 		about: 'Get an email when a new blog post is published.',

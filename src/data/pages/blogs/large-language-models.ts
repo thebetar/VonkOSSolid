@@ -8,6 +8,7 @@ const blog: BlogEntry = {
 	description:
 		'Large Language Models have taken the world by storm, but how do they actually work? In this blog post I will talk about the magic behind Large Language Models.',
 	date: '2024-11-12',
+	tags: ['development', 'innovation'],
 	link: 'https://vonkprogramming.nl/blogs/large-language-models',
 	content: `
 Large language models, it is a very hot term right now. Since the
