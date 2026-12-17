@@ -26,10 +26,17 @@ ServerSignature Off
       # ----------------------------------------------------------------------
       <IfModule mod_rewrite.c>
             RewriteEngine On
-            
+
+            # 0. Force HTTPS. The site sits behind Cloudflare; on Flexible SSL Cloudflare talks
+            # to this server over plain HTTP, so %{HTTPS} is always "off" here and would loop.
+            # CF-Visitor carries the scheme the visitor used. Without Cloudflare (no header)
+            # nothing happens.
+            RewriteCond %{HTTP:CF-Visitor} \"scheme\":\"http\"
+            RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
             # 1. Rewrite www to non-www
             RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-            RewriteRule ^ http://%1%{REQUEST_URI} [L,R=301]
+            RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
             # 2. SERVE BROTLI (Priority)
             # Check if browser accepts br AND if the .br file exists on disk
