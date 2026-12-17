@@ -1,19 +1,56 @@
-import { fail, ok } from '@/lib/commands/helpers';
-import { runSubcommands } from '@/lib/commands/subcommands';
+import { fail, ok, takeOption } from '@/lib/commands/helpers';
+import { runSubcommands, type SubcommandHandler } from '@/lib/commands/subcommands';
 import type { CommandResult } from '@/lib/commands/types';
 import { type ListPage, parsePageArgs } from '@/lib/paginate';
 
 type MaybePromise<T> = T | Promise<T>;
 
+const TAG_FLAG = '--tag';
+
 interface CollectionHandlers {
-	list: (page: number) => MaybePromise<ListPage>;
+	list: (page: number, tag?: string) => MaybePromise<ListPage>;
 	get: (id: string) => MaybePromise<string[] | null>;
 	/** Enables `<name> get latest`. */
 	getLatest?: () => MaybePromise<string[]>;
+	/** Enables `<name> list --tag <tag>` for these tags. */
+	tags?: () => string[];
+	/** More subcommands next to `list` and `get`, e.g. `blog search`. */
+	extra?: Record<string, SubcommandHandler>;
 }
 
-/** Last list page per collection — used by `list page next|prev`. */
+/** Last list page per collection (and tag) — used by `list page next|prev`. */
 const listPageState = new Map<string, number>();
+
+function listUsage(name: string, handlers: CollectionHandlers): string {
+	const tagPart = handlers.tags ? ` [${TAG_FLAG} <tag>]` : '';
+	return `Usage: ${name} list${tagPart} [page <n|next|prev>]`;
+}
+
+async function listCommand(
+	name: string,
+	rest: string[],
+	handlers: CollectionHandlers,
+): Promise<CommandResult> {
+	const { value: tagArg, rest: pageArgs } = handlers.tags
+		? takeOption(rest, TAG_FLAG)
+		: { value: undefined, rest };
+	const tag = tagArg?.toLowerCase();
+
+	if (tag !== undefined && !handlers.tags?.().includes(tag)) {
+		return tag ? fail(`Unknown tag: ${tag}`, `Try: ${name} tags`) : fail(listUsage(name, handlers));
+	}
+
+	const stateKey = tag ? `${name}#${tag}` : name;
+	const parsed = parsePageArgs(pageArgs, listPageState.get(stateKey) ?? 1);
+
+	if (parsed.rest.length > 0) {
+		return fail(`Unexpected arguments: ${parsed.rest.join(' ')}`, listUsage(name, handlers));
+	}
+
+	const { lines, page } = await handlers.list(parsed.page, tag);
+	listPageState.set(stateKey, page);
+	return ok(lines);
+}
 
 /** `<name> list [page <n|next|prev>]` and `<name> get <id>` for a browsable collection. */
 export function collectionCommand(
@@ -22,20 +59,8 @@ export function collectionCommand(
 	handlers: CollectionHandlers,
 ): Promise<CommandResult> {
 	return runSubcommands(name, args, {
-		list: async (rest) => {
-			const parsed = parsePageArgs(rest, listPageState.get(name) ?? 1);
-
-			if (parsed.rest.length > 0) {
-				return fail(
-					`Unexpected arguments: ${parsed.rest.join(' ')}`,
-					`Usage: ${name} list [page <n|next|prev>]`,
-				);
-			}
-
-			const { lines, page } = await handlers.list(parsed.page);
-			listPageState.set(name, page);
-			return ok(lines);
-		},
+		...handlers.extra,
+		list: (rest) => listCommand(name, rest, handlers),
 
 		get: async (rest) => {
 			const id = rest.join(' ').trim();

@@ -4,9 +4,19 @@ import { type IDecoration, type IDisposable, Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 
 import { getPrompt, getScriptsPrompt, getWelcomeText, os } from '@/data/os';
-import { color, heading, muted, setWrapWidth } from '@/lib/ansi';
+import {
+	color,
+	formatColumns,
+	heading,
+	muted,
+	type Style,
+	setWrapWidth,
+	visibleLength,
+} from '@/lib/ansi';
+import { openInNewTab, syncUrlForCommand, triggerDownload } from '@/lib/browser';
 import { type CommandResult, runCommand, type ScrollTarget } from '@/lib/commands';
 import { evalScriptsLine, exitScriptsRepl, isScriptsReplActive } from '@/lib/commands/scripts';
+import { candidateLabel, completeLine, completionReplacement } from '@/lib/completion';
 import {
 	applyCookieChoice,
 	cookiePromptLines,
@@ -14,13 +24,18 @@ import {
 	getCookieChoice,
 	parseCookieAnswer,
 } from '@/lib/consent';
+import { setCwd } from '@/lib/fs';
+import { type CommandHistory, replHistory, shellHistory } from '@/lib/history';
 import {
 	createLineInput,
 	handleLineInputKey,
-	type LineInputState,
+	type LineInputKey,
+	moveCursorTo,
+	replaceLine,
 	resetLineInput,
+	restoreLine,
 } from '@/lib/line-input';
-import { commandToPath, pathToCommand } from '@/lib/routes';
+import { pathToCommand } from '@/lib/routes';
 import {
 	buildInlineImageSequence,
 	imageDisplaySize,
@@ -29,8 +44,10 @@ import {
 	imageUrlToPngBase64,
 	isImageLine,
 	isMobileLayout,
+	mountInlineImage,
 	type TerminalViewport,
 } from '@/lib/terminal-image';
+import { setTerminalSize } from '@/lib/terminal-size';
 import { attachTouchScroll } from '@/lib/touch-scroll';
 import { isMobileViewport } from '@/lib/viewport';
 
@@ -78,36 +95,15 @@ const terminalTheme = {
 	brightWhite: '#ffffff',
 };
 
+/** Directories in the Tab completion list, like `ls` colours them. */
+const directoryStyle: Style = (text) => color.bold(color.brightBlue(text));
+
 export interface TerminalMount {
 	screen: HTMLElement;
 }
 
-/** Mirror the command in the address bar so the current page can be shared. */
-function syncUrlForCommand(command: string): void {
-	const path = commandToPath(command);
-	const current = `${window.location.pathname}${window.location.search}`;
-
-	if (path && path !== current) {
-		window.history.replaceState(null, '', path);
-	}
-}
-
 function preferredFontSize(): number {
 	return isMobileViewport() ? MOBILE_FONT_SIZE : DESKTOP_FONT_SIZE;
-}
-
-function triggerDownload(url: string, filename: string): void {
-	const anchor = document.createElement('a');
-	anchor.href = url;
-	anchor.download = filename;
-	anchor.rel = 'noopener';
-	document.body.appendChild(anchor);
-	anchor.click();
-	anchor.remove();
-}
-
-function openInNewTab(url: string): void {
-	window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 /** Interactive xterm session with an inline prompt. */
@@ -115,7 +111,7 @@ export class TerminalSession {
 	private readonly term: Terminal;
 	private readonly fitAddon = new FitAddon();
 	private readonly screen: HTMLElement;
-	private readonly lineInput: LineInputState = createLineInput();
+	private readonly lineInput = createLineInput();
 	private readonly onData: IDisposable;
 	private readonly detachTouchScroll: () => void;
 	private readonly imageDecorations: IDecoration[] = [];
@@ -127,6 +123,8 @@ export class TerminalSession {
 	private lastPrintCommand: string | null = null;
 	private lastCols = 0;
 	private resizeTimer = 0;
+	/** The last key was a Tab that could not complete any further; another Tab lists the options. */
+	private tabPending = false;
 
 	constructor(mount: TerminalMount) {
 		this.screen = mount.screen;
@@ -215,6 +213,7 @@ export class TerminalSession {
 
 		this.fitAddon.fit();
 		setWrapWidth(this.term.cols - 1);
+		setTerminalSize(this.term.cols, this.term.rows);
 	}
 
 	/** Mark the session busy while `task` runs, then hand focus back to the prompt. */
@@ -243,6 +242,7 @@ export class TerminalSession {
 		this.imageDecorations.length = 0;
 	}
 
+	/** Re-render the last page after a resize, without repeating its side effects. */
 	private async replayLastCommand(): Promise<void> {
 		const command = this.lastPrintCommand;
 		if (!command || this.busy) {
@@ -250,7 +250,7 @@ export class TerminalSession {
 		}
 
 		await this.whileBusy(async () => {
-			await this.applyCommandResult(await runCommand(command));
+			await this.applyCommandResult(await runCommand(command), { replay: true });
 		});
 	}
 
@@ -353,9 +353,15 @@ export class TerminalSession {
 		return this.term.buffer.active.baseY > 0;
 	}
 
+	/** Write a prompt and remember its width, so line editing can place the cursor. */
+	private writePrompt(prompt: string): void {
+		this.lineInput.promptWidth = visibleLength(prompt);
+		this.term.write(prompt);
+	}
+
 	/** Prompt stays at the bottom of the buffer; tall pages open scrolled to the top. */
 	private finishPage(scrollTo: ScrollTarget = 'top'): void {
-		this.term.write(this.promptText());
+		this.writePrompt(this.promptText());
 
 		// Tall content → start at top so you can read; short content → stay at bottom with the prompt.
 		const showTop = scrollTo === 'top' && this.contentOverflowsViewport();
@@ -382,39 +388,77 @@ export class TerminalSession {
 			return;
 		}
 
-		const command = pathToCommand(uri);
+		const { pathname, search } = new URL(uri, window.location.origin);
+		const command = pathToCommand(pathname, search);
 		if (!command) {
 			window.history.replaceState(null, '', uri);
 			return;
 		}
 
-		exitScriptsRepl();
-		syncUrlForCommand(command);
-		void this.runCommand(command);
+		void this.runFromLink(command);
 	}
 
-	private async applyCommandResult(result: CommandResult): Promise<void> {
+	/** Run a clicked command as if it was typed at the prompt. */
+	private async runFromLink(command: string): Promise<void> {
+		if (this.busy) {
+			return;
+		}
+
+		exitScriptsRepl();
+		replaceLine(this.term, this.lineInput, command);
+		this.term.write('\r\n');
+		resetLineInput(this.lineInput);
+		await this.runCommand(command);
+	}
+
+	/** Downloads and new tabs happen once, not again when a resize re-renders the page. */
+	private runSideEffects(result: CommandResult): void {
 		if (result.download) {
 			triggerDownload(result.download.url, result.download.filename);
 		}
 
-		if (result.action === 'append') {
-			await this.writeLines(result.lines ?? []);
-			this.finishPage(result.scrollTo ?? 'bottom');
+		if (result.openUrl) {
+			openInNewTab(result.openUrl);
+		}
+	}
+
+	private async applyCommandResult(result: CommandResult, { replay = false } = {}): Promise<void> {
+		if (!replay) {
+			this.runSideEffects(result);
+		}
+
+		switch (result.action) {
+			case 'append':
+				await this.writeLines(result.lines ?? []);
+				this.finishPage(result.scrollTo ?? 'bottom');
+				return;
+			case 'print':
+				await this.printPage(result.lines ?? [], result.scrollTo ?? 'top');
+				return;
+			case 'clear':
+				await this.clearPage();
+				this.finishPage('bottom');
+				return;
+			case 'reboot':
+				await this.reboot();
+				return;
+			case 'none':
+				this.finishPage('bottom');
+		}
+	}
+
+	/** Replace the screen with `lines`. */
+	private async printPage(lines: string[], scrollTo: ScrollTarget): Promise<void> {
+		if (lines.length === 0) {
+			this.finishPage('bottom');
 			return;
 		}
 
-		if (result.action === 'print' && result.lines && result.lines.length > 0) {
-			await this.clearPage();
-			resetLineInput(this.lineInput);
-			const scrollTo = result.scrollTo ?? 'top';
-			const hasImages = result.lines.some(isImageLine);
-			await this.writeLines(result.lines, { pinTop: scrollTo === 'top' && !hasImages });
-			this.finishPage(scrollTo);
-			return;
-		}
-
-		this.finishPage('bottom');
+		await this.clearPage();
+		resetLineInput(this.lineInput);
+		const hasImages = lines.some(isImageLine);
+		await this.writeLines(lines, { pinTop: scrollTo === 'top' && !hasImages });
+		this.finishPage(scrollTo);
 	}
 
 	private waitForLine(): Promise<string> {
@@ -442,7 +486,7 @@ export class TerminalSession {
 		}
 
 		await this.writeLines(cookiePromptLines());
-		this.term.write(`${color.yellow('y/n')} ${color.brightBlue('>')} `);
+		this.writePrompt(`${color.yellow('y/n')} ${color.brightBlue('>')} `);
 
 		const choice = parseCookieAnswer(await this.waitForLine());
 		applyCookieChoice(choice);
@@ -456,6 +500,12 @@ export class TerminalSession {
 		await this.clearPage();
 	}
 
+	private async showWelcome(): Promise<void> {
+		await this.writeLines(getWelcomeText());
+		this.finishPage('bottom');
+		document.title = `${os.osName} — Portfolio`;
+	}
+
 	private async boot(): Promise<void> {
 		this.term.focus();
 		await this.promptCookiesIfNeeded();
@@ -463,9 +513,7 @@ export class TerminalSession {
 		const initialCommand = pathToCommand(window.location.pathname, window.location.search);
 
 		if (!initialCommand) {
-			await this.writeLines(getWelcomeText());
-			this.finishPage('bottom');
-			document.title = `${os.osName} — Portfolio`;
+			await this.showWelcome();
 			return;
 		}
 
@@ -477,9 +525,36 @@ export class TerminalSession {
 		this.term.write(this.promptText());
 		this.term.writeln(initialCommand);
 
-		await this.applyCommandResult(await runCommand(initialCommand));
-		this.lastPrintCommand = initialCommand;
+		const result = await runCommand(initialCommand);
+		this.rememberPage(initialCommand, result);
+		await this.applyCommandResult(result);
 		document.title = `${os.osName} — ${initialCommand}`;
+	}
+
+	/** `reboot`: start over in the home directory with a clean screen. */
+	private async reboot(): Promise<void> {
+		setCwd([]);
+		await this.clearPage();
+		await this.showWelcome();
+	}
+
+	/**
+	 * Point the address bar at the page a command shows, and remember it so a resize can
+	 * re-render it. Pages are tracked by their canonical command (`cat` → `blog get …`).
+	 */
+	private rememberPage(command: string, result: CommandResult): void {
+		const page = result.canonical ?? command.trim();
+		if (!page) {
+			return;
+		}
+
+		syncUrlForCommand(page);
+
+		if (result.action === 'print') {
+			this.lastPrintCommand = page;
+		} else if (result.action === 'clear' || result.action === 'reboot') {
+			this.lastPrintCommand = null;
+		}
 	}
 
 	private async runCommand(command: string): Promise<void> {
@@ -497,14 +572,10 @@ export class TerminalSession {
 			return;
 		}
 
-		const trimmed = command.trim();
-		if (trimmed) {
-			syncUrlForCommand(trimmed);
-			this.lastPrintCommand = trimmed;
-		}
-
 		await this.whileBusy(async () => {
-			await this.applyCommandResult(await runCommand(command));
+			const result = await runCommand(command);
+			this.rememberPage(command, result);
+			await this.applyCommandResult(result);
 		});
 	}
 
@@ -514,11 +585,30 @@ export class TerminalSession {
 		}
 
 		const key = handleLineInputKey(this.term, data, this.lineInput);
+		if (key !== 'complete') {
+			this.tabPending = false;
+		}
 
-		if (key === 'submit') {
-			this.submitLine();
-		} else if (key === 'cancel') {
-			this.cancelLine();
+		this.handleKey(key);
+	}
+
+	private handleKey(key: LineInputKey): void {
+		switch (key) {
+			case 'submit':
+				this.submitLine();
+				return;
+			case 'cancel':
+				this.cancelLine();
+				return;
+			case 'history-previous':
+			case 'history-next':
+				this.browseHistory(key);
+				return;
+			case 'complete':
+				this.complete();
+				return;
+			case 'clear-screen':
+				void this.clearScreenKeepingInput();
 		}
 	}
 
@@ -527,13 +617,18 @@ export class TerminalSession {
 		const line = this.lineInput.buffer;
 		resetLineInput(this.lineInput);
 
-		if (!this.resolveLineWaiter(line)) {
-			void this.runCommand(line);
+		if (this.resolveLineWaiter(line)) {
+			return;
 		}
+
+		this.activeHistory().add(line);
+		void this.runCommand(line);
 	}
 
 	/** Ctrl+C: dismiss a pending prompt, leave the REPL, or start a fresh prompt line. */
 	private cancelLine(): void {
+		this.activeHistory().resetNavigation();
+
 		if (this.resolveLineWaiter('')) {
 			return;
 		}
@@ -546,25 +641,84 @@ export class TerminalSession {
 
 		this.finishPage('bottom');
 	}
-}
 
-/** Fill an xterm decoration element with a clickable image (once per element). */
-function mountInlineImage(element: HTMLElement, src: string): void {
-	if (element.dataset.blogImage === '1') {
-		return;
+	/** The REPL keeps its own history, so JavaScript lines do not mix with commands. */
+	private activeHistory(): CommandHistory {
+		return isScriptsReplActive() ? replHistory : shellHistory;
 	}
 
-	element.dataset.blogImage = '1';
-	element.classList.add('terminal-inline-image');
+	/** ↑ / ↓: show the previous or next line from the history. */
+	private browseHistory(key: 'history-previous' | 'history-next'): void {
+		if (this.lineWaiter) {
+			return;
+		}
 
-	const img = document.createElement('img');
-	img.src = src;
-	img.alt = '';
-	img.draggable = false;
-	img.addEventListener('click', (event) => {
-		event.preventDefault();
-		event.stopPropagation();
-		openInNewTab(src);
-	});
-	element.appendChild(img);
+		const history = this.activeHistory();
+		const line =
+			key === 'history-previous' ? history.previous(this.lineInput.buffer) : history.next();
+
+		if (line !== null) {
+			replaceLine(this.term, this.lineInput, line);
+		}
+	}
+
+	/** Tab: complete the word before the cursor; a second Tab lists the options. */
+	private complete(): void {
+		if (this.lineWaiter || isScriptsReplActive()) {
+			return;
+		}
+
+		const { buffer, cursor } = this.lineInput;
+		const { start, candidates } = completeLine(buffer.slice(0, cursor));
+		const replacement = completionReplacement(buffer.slice(start, cursor), candidates);
+
+		if (replacement !== null) {
+			const line = buffer.slice(0, start) + replacement + buffer.slice(cursor);
+			replaceLine(this.term, this.lineInput, line, start + replacement.length);
+			// Like bash: after extending to the shared prefix, the next Tab lists the options.
+			this.tabPending = candidates.length > 1;
+			return;
+		}
+
+		if (candidates.length < 2) {
+			this.tabPending = false;
+			return;
+		}
+
+		if (this.tabPending) {
+			this.showCandidates(candidates);
+		}
+		this.tabPending = true;
+	}
+
+	/** List completion candidates below the input, then redraw the prompt and the input. */
+	private showCandidates(candidates: string[]): void {
+		const { buffer, cursor } = this.lineInput;
+		const cells = candidates.map((candidate) => {
+			const text = candidateLabel(candidate);
+			return { text, style: text.endsWith('/') ? directoryStyle : color.white };
+		});
+
+		moveCursorTo(this.term, this.lineInput, buffer.length);
+		this.term.write(`\r\n${formatColumns(cells, this.term.cols - 1).join('\r\n')}\r\n`);
+		this.writePrompt(this.promptText());
+		restoreLine(this.term, this.lineInput, buffer, cursor);
+		this.term.scrollToBottom();
+	}
+
+	/** Ctrl+L: clear the screen but keep what is being typed. */
+	private async clearScreenKeepingInput(): Promise<void> {
+		if (this.lineWaiter) {
+			return;
+		}
+
+		const { buffer, cursor } = this.lineInput;
+		this.lastPrintCommand = null;
+
+		await this.whileBusy(async () => {
+			await this.clearPage();
+			this.writePrompt(this.promptText());
+			restoreLine(this.term, this.lineInput, buffer, cursor);
+		});
+	}
 }

@@ -14,6 +14,7 @@ import {
 	NARROW_WRAP_WIDTH,
 	wrapStyled,
 } from '@/lib/ansi';
+import { commandLink, isRunnableCommand } from '@/lib/command-link';
 import { fail, ok } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
 
@@ -27,6 +28,8 @@ interface HelpRow {
 	description: string;
 	alias?: string;
 	args?: string;
+	/** Command to run when the command name is clicked. */
+	target?: string;
 }
 
 export function isHelpArg(value: string | undefined): boolean {
@@ -34,12 +37,13 @@ export function isHelpArg(value: string | undefined): boolean {
 }
 
 /** Help row: yellow command, magenta `(alias)`, args, then the description. */
-function formatHelpRow({ command, description, alias = '', args = '' }: HelpRow): string[] {
+function formatHelpRow({ command, description, alias = '', args = '', target }: HelpRow): string[] {
 	const argsPart = args ? `  ${args}` : '';
 	const aliasText = alias ? `(${alias})` : '';
 	const visible = alias ? `${command} ${aliasText}${argsPart}` : `${command}${argsPart}`;
 	const styledAlias = alias ? ` ${color.magenta(aliasText)}` : '';
-	const commandLine = `  ${color.yellow(command)}${styledAlias}${argsPart}`;
+	const styledCommand = target ? commandLink(target, color.yellow, command) : color.yellow(command);
+	const commandLine = `  ${styledCommand}${styledAlias}${argsPart}`;
 
 	const tooLong = visible.length + 4 + description.length > getWrapWidth();
 	if (isNarrowTerminal() || tooLong) {
@@ -58,14 +62,54 @@ function shorthandAlias(aliases: string[]): string {
 	);
 }
 
-export function commandSummaryLines(): string[] {
-	return COMMAND_HELP.flatMap((entry) =>
+/**
+ * Clicking a command in an overview runs it; shell utilities, which mostly need arguments
+ * or change state (clear, reboot), open their help page instead.
+ */
+function overviewTarget(entry: CommandHelpEntry): string {
+	return entry.shell ? `help ${entry.name}` : entry.name;
+}
+
+function summaryRows(entries: CommandHelpEntry[]): string[] {
+	return entries.flatMap((entry) =>
 		formatHelpRow({
 			command: entry.name,
 			alias: shorthandAlias(entry.aliases),
 			description: entry.summary,
+			target: overviewTarget(entry),
 		}),
 	);
+}
+
+/** One row per portfolio command (about, blog, resume, …). */
+export function commandSummaryLines(): string[] {
+	return summaryRows(COMMAND_HELP.filter((entry) => !entry.shell));
+}
+
+/** One row per shell utility (ls, cd, history, …). */
+export function shellSummaryLines(): string[] {
+	return summaryRows(COMMAND_HELP.filter((entry) => entry.shell));
+}
+
+/** The shell utilities as a compact, wrapped row of names (for the welcome screen). */
+export function shellCommandNames(): string[] {
+	const lines: string[] = [];
+	let line = '';
+	let width = 0;
+
+	for (const entry of COMMAND_HELP.filter((help) => help.shell)) {
+		const itemWidth = entry.name.length + 2;
+		if (width > 0 && width + itemWidth > getWrapWidth()) {
+			lines.push(line);
+			line = '';
+			width = 0;
+		}
+
+		line += `  ${commandLink(overviewTarget(entry), color.yellow, entry.name)}`;
+		width += itemWidth;
+	}
+
+	return line ? [...lines, line] : lines;
 }
 
 function usageRows(command: string, rows: CommandUsage[]): string[] {
@@ -100,7 +144,9 @@ function renderCommandHelp(entry: CommandHelpEntry): string[] {
 		),
 		...section(
 			'Examples',
-			examples.map((example) => `  ${accent(example)}`),
+			examples.map(
+				(example) => `  ${isRunnableCommand(example) ? commandLink(example) : accent(example)}`,
+			),
 		),
 		...(notes.length > 0 ? ['', ...notes.flatMap((note) => wrapStyled(note, muted))] : []),
 		'',

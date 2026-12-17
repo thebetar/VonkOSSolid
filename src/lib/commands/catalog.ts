@@ -1,4 +1,10 @@
-type CommandKind = 'page' | 'collection' | 'custom';
+/**
+ * - `page`: a fixed page at `/<name>`
+ * - `collection`: `list` / `get <id>` with `/<path>` and `/<path>/<id>` URLs
+ * - `custom`: its own arguments and URL mapping in routes.ts
+ * - `shell`: a shell utility (ls, clear, …) without a URL of its own
+ */
+type CommandKind = 'page' | 'collection' | 'custom' | 'shell';
 
 interface CommandCatalogEntry {
 	name: string;
@@ -22,6 +28,17 @@ const COMMAND_CATALOG = [
 	{ name: 'skills', aliases: ['skill', 'sk'], kind: 'custom' },
 	{ name: 'scripts', aliases: ['script', 'sc'], path: 'script', kind: 'custom' },
 	{ name: 'resume', aliases: ['r'], kind: 'custom' },
+	{ name: 'ls', aliases: ['dir'], kind: 'shell' },
+	{ name: 'cd', aliases: [], kind: 'shell' },
+	{ name: 'cat', aliases: [], kind: 'shell' },
+	{ name: 'pwd', aliases: [], kind: 'shell' },
+	{ name: 'grep', aliases: [], kind: 'shell' },
+	{ name: 'history', aliases: [], kind: 'shell' },
+	{ name: 'clear', aliases: ['cls'], kind: 'shell' },
+	{ name: 'whoami', aliases: [], kind: 'shell' },
+	{ name: 'neofetch', aliases: [], kind: 'shell' },
+	{ name: 'gui', aliases: ['startx'], kind: 'shell' },
+	{ name: 'reboot', aliases: [], kind: 'shell' },
 ] as const satisfies readonly CommandCatalogEntry[];
 
 export type CatalogEntry = (typeof COMMAND_CATALOG)[number];
@@ -35,6 +52,23 @@ export function findCatalogEntry(query: string): CatalogEntry | undefined {
 	return COMMAND_CATALOG.find(
 		(entry) => entry.name === q || (entry.aliases as readonly string[]).includes(q),
 	);
+}
+
+export function commandNames(): CommandName[] {
+	return COMMAND_CATALOG.map((entry) => entry.name);
+}
+
+/** An alias worth completing: a word of its own, not a shorter or longer spelling of the name. */
+function isDistinctAlias(name: string, alias: string): boolean {
+	return /^[a-z]+$/.test(alias) && !name.startsWith(alias) && !alias.startsWith(name);
+}
+
+/** Words Tab completes in command position: names plus distinct aliases such as `startx`. */
+export function completableCommandWords(): string[] {
+	return COMMAND_CATALOG.flatMap((entry) => [
+		entry.name,
+		...(entry.aliases as readonly string[]).filter((alias) => isDistinctAlias(entry.name, alias)),
+	]);
 }
 
 /** URL path segment for a command, e.g. `blogs` for `blog`. */

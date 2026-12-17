@@ -1,6 +1,7 @@
 import { getHelpText } from '@/data/os';
 import { showAbout } from '@/data/pages/about';
-import { listBlogs, showBlog, showLatestBlog } from '@/data/pages/blogs';
+import { listBlogTags, searchBlogs } from '@/data/pages/blog-search';
+import { blogTagCounts, listBlogs, showBlog, showLatestBlog } from '@/data/pages/blogs';
 import { showContact } from '@/data/pages/contact';
 import { listEducation, showEducation } from '@/data/pages/education';
 import { listExperience, showExperience } from '@/data/pages/experience';
@@ -9,21 +10,41 @@ import { listProjects, showProject } from '@/data/pages/projects';
 import { type CommandName, findCatalogEntry } from '@/lib/commands/catalog';
 import { collectionCommand } from '@/lib/commands/collection';
 import { cookiesCommand } from '@/lib/commands/cookies';
+import { catCommand, cdCommand, lsCommand, pwdCommand } from '@/lib/commands/files';
 import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
 import { fail, ok } from '@/lib/commands/helpers';
+import { historyCommand } from '@/lib/commands/history';
+import { neofetchCommand } from '@/lib/commands/neofetch';
 import { resumeCommand } from '@/lib/commands/resume';
 import { scriptsCommand } from '@/lib/commands/scripts';
 import { skillsCommand } from '@/lib/commands/skills';
 import { subscribeCommand } from '@/lib/commands/subscribe';
+import { clearCommand, guiCommand, rebootCommand, whoamiCommand } from '@/lib/commands/system';
 import type { CommandResult } from '@/lib/commands/types';
 
 export type { CommandResult, ScrollTarget } from '@/lib/commands/types';
 
 type CommandHandler = (args: string[]) => CommandResult | Promise<CommandResult>;
 
-/** A command that prints a fixed page, or its help page for `<name> help`. */
+/** `<name> help` shows the help page of the command instead of running it. */
+function withHelp(name: CommandName, handler: CommandHandler): CommandHandler {
+	return (args) => (isHelpArg(args[0]) ? commandHelpResult(name) : handler(args));
+}
+
+/** A command that prints a fixed page. */
 function staticPage(name: CommandName, render: () => string[]): CommandHandler {
-	return (args) => (isHelpArg(args[0]) ? commandHelpResult(name) : ok(render()));
+	return withHelp(name, () => ok(render()));
+}
+
+/** `blog search <term>` (and `grep <term>`). */
+function blogSearch(args: string[], usage: string): CommandResult {
+	const term = args.join(' ').trim();
+	return term ? ok(searchBlogs(term)) : fail(`Usage: ${usage} <term>`, 'Try: blog tags');
+}
+
+function grep(args: string[]): CommandResult {
+	const result = blogSearch(args, 'grep');
+	return args.length > 0 ? { ...result, canonical: `blog search ${args.join(' ')}` } : result;
 }
 
 const handlers: Record<CommandName, CommandHandler> = {
@@ -38,6 +59,11 @@ const handlers: Record<CommandName, CommandHandler> = {
 			list: listBlogs,
 			get: showBlog,
 			getLatest: showLatestBlog,
+			tags: () => blogTagCounts().map(({ tag }) => tag),
+			extra: {
+				tags: () => ok(listBlogTags()),
+				search: (rest) => blogSearch(rest, 'blog search'),
+			},
 		}),
 	experience: (args) =>
 		collectionCommand('experience', args, { list: listExperience, get: showExperience }),
@@ -47,6 +73,17 @@ const handlers: Record<CommandName, CommandHandler> = {
 	skills: skillsCommand,
 	scripts: scriptsCommand,
 	resume: resumeCommand,
+	ls: withHelp('ls', lsCommand),
+	cd: withHelp('cd', cdCommand),
+	cat: withHelp('cat', (args) => catCommand(args, runCommand)),
+	pwd: withHelp('pwd', pwdCommand),
+	grep: withHelp('grep', grep),
+	history: withHelp('history', historyCommand),
+	clear: withHelp('clear', clearCommand),
+	whoami: withHelp('whoami', whoamiCommand),
+	neofetch: withHelp('neofetch', neofetchCommand),
+	gui: withHelp('gui', guiCommand),
+	reboot: withHelp('reboot', rebootCommand),
 };
 
 /** Parse and run one line of input. */

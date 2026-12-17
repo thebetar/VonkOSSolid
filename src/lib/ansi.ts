@@ -28,6 +28,13 @@ export const color = {
 	brightWhite: sgr(97),
 } as const;
 
+/** The 16 terminal colours as two rows of blocks (normal, then bright), like neofetch shows. */
+export function colorSwatches(): string[] {
+	const block = (code: number) => `${CSI}${code}m   ${CSI}0m`;
+	const row = (first: number) => Array.from({ length: 8 }, (_, i) => block(first + i)).join('');
+	return [row(40), row(100)];
+}
+
 export function heading(text: string): string {
 	return color.bold(color.brightGreen(text));
 }
@@ -57,9 +64,23 @@ export function success(text: string): string {
 	return color.brightGreen(text);
 }
 
-/** OSC 8 hyperlink (clickable in xterm when linkHandler is set). */
+/** Wrap already-styled text in an OSC 8 hyperlink (clickable in xterm when linkHandler is set). */
+export function hyperlink(uri: string, styledText: string): string {
+	return `\x1b]8;;${uri}\x07${styledText}\x1b]8;;\x07`;
+}
+
+/** Blue OSC 8 hyperlink. */
 export function link(uri: string, labelText: string): string {
-	return `\x1b]8;;${uri}\x07${color.blue(labelText)}\x1b]8;;\x07`;
+	return hyperlink(uri, color.blue(labelText));
+}
+
+/** Escape sequences that take no space on screen: SGR styling and OSC 8 hyperlinks. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching terminal escape codes is the point.
+const INVISIBLE_SEQUENCES = /\x1b\[[0-9;]*m|\x1b\]8;;[^\x07]*\x07/g;
+
+/** Number of columns `text` takes on screen, ignoring styling and hyperlinks. */
+export function visibleLength(text: string): number {
+	return text.replace(INVISIBLE_SEQUENCES, '').length;
 }
 
 /** Below this many columns, layouts switch to their stacked/compact variants. */
@@ -140,6 +161,36 @@ export function wrapText(text: string, width = wrapWidth): string[] {
 /** Word-wrap text and apply `style` to every resulting line. */
 export function wrapStyled(text: string, style: Style, width = wrapWidth): string[] {
 	return wrapText(text, width).map((line) => style(line));
+}
+
+export interface Cell {
+	text: string;
+	style: Style;
+}
+
+/**
+ * Lay out cells in columns that fit `width`, filled top to bottom like `ls`.
+ * Widths are measured on the plain text, so styles may add escape codes freely.
+ */
+export function formatColumns(cells: Cell[], width = wrapWidth, gap = 2): string[] {
+	if (cells.length === 0) {
+		return [];
+	}
+
+	const columnWidth = Math.max(...cells.map((cell) => cell.text.length)) + gap;
+	const columns = Math.max(1, Math.floor((width + gap) / columnWidth));
+	const rows = Math.ceil(cells.length / columns);
+
+	return Array.from({ length: rows }, (_, row) => {
+		const rowCells = cells.filter((_, index) => index % rows === row);
+		return rowCells
+			.map((cell, index) => {
+				const isLast = index === rowCells.length - 1;
+				const padding = isLast ? '' : ' '.repeat(columnWidth - cell.text.length);
+				return `${cell.style(cell.text)}${padding}`;
+			})
+			.join('');
+	});
 }
 
 /** Word-wrap text into a block indented by `indent` spaces, styling every line. */

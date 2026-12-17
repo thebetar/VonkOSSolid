@@ -1,4 +1,4 @@
-import { collectionListPage, findEntry } from '@/data/pages/list-page';
+import { collectionListPage, findEntry, listItemId } from '@/data/pages/list-page';
 import { accent, color, heading, label, muted, strong, wrapIndented, wrapStyled } from '@/lib/ansi';
 import type { ListPage } from '@/lib/paginate';
 
@@ -134,7 +134,7 @@ export function listEducation(page: number): ListPage {
 		items: education,
 		page,
 		renderItem: (entry, idWidth) => [
-			`${color.yellow(entry.id.padEnd(idWidth))}  ${strong(entry.name)}`,
+			`${listItemId('education', entry.id, idWidth)}  ${strong(entry.name)}`,
 			`  ${color.dim(period(entry))}  ${muted(entry.location)}`,
 			...wrapIndented(entry.summary, color.white),
 		],

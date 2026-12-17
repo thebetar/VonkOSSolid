@@ -3,21 +3,41 @@ import type { Terminal } from '@xterm/xterm';
 export interface LineInputState {
 	buffer: string;
 	cursor: number;
+	/** Columns taken by the prompt in front of the input, to place the cursor on wrapped lines. */
+	promptWidth: number;
 }
 
-export type LineInputKeyResult = 'submit' | 'cancel' | 'handled' | 'ignored';
+/** What a key means to the caller; plain editing keys are handled here and report `handled`. */
+export type LineInputKey =
+	| 'submit'
+	| 'cancel'
+	| 'history-previous'
+	| 'history-next'
+	| 'complete'
+	| 'clear-screen'
+	| 'handled'
+	| 'ignored';
 
 type EditAction = (term: Terminal, state: LineInputState) => void;
 
 const ENTER = '\r';
-const CTRL_C = 3;
+const CTRL_C = '\x03';
 const FIRST_PRINTABLE = 32;
 const ESC = 0x1b;
 const DEL = '\u007f';
+const CSI = '\x1b[';
+/** Erase from the cursor to the end of the screen (clears wrapped leftovers below). */
+const ERASE_BELOW = `${CSI}J`;
 
-/** Escape sequences that move the cursor `count` columns left or right. */
-const cursorLeftBy = (count: number) => `\x1b[${count}D`;
-const cursorRightBy = (count: number) => `\x1b[${count}C`;
+/** Keys the caller handles, keyed by the data xterm sends. */
+const CALLER_KEYS = new Map<string, LineInputKey>([
+	['\x1b[A', 'history-previous'], // Arrow up
+	['\x1bOA', 'history-previous'],
+	['\x1b[B', 'history-next'], // Arrow down
+	['\x1bOB', 'history-next'],
+	['\t', 'complete'],
+	['\x0c', 'clear-screen'], // Ctrl+L
+]);
 
 /** Line-editing keys, keyed by the data xterm sends (covers common terminal variants). */
 const EDIT_KEYS = new Map<string, EditAction>([
@@ -39,7 +59,7 @@ const EDIT_KEYS = new Map<string, EditAction>([
 ]);
 
 export function createLineInput(): LineInputState {
-	return { buffer: '', cursor: 0 };
+	return { buffer: '', cursor: 0, promptWidth: 0 };
 }
 
 export function resetLineInput(state: LineInputState): void {
@@ -49,17 +69,30 @@ export function resetLineInput(state: LineInputState): void {
 
 /**
  * Apply one key sequence from xterm to the line being edited, echoing the change.
- * Returns `submit` on Enter, `cancel` on Ctrl+C, `ignored` for other control characters,
- * and `handled` otherwise.
+ * Returns what the caller should do: `submit` on Enter, `cancel` on Ctrl+C, history, completion
+ * and clear-screen keys, `ignored` for other control keys and `handled` otherwise.
  */
 export function handleLineInputKey(
 	term: Terminal,
 	data: string,
 	state: LineInputState,
-): LineInputKeyResult {
+): LineInputKey {
 	if (data === ENTER) {
-		term.writeln('');
+		moveCursorTo(term, state, state.buffer.length);
+		term.write('\r\n');
 		return 'submit';
+	}
+
+	if (data === CTRL_C) {
+		moveCursorTo(term, state, state.buffer.length);
+		term.write('^C\r\n');
+		resetLineInput(state);
+		return 'cancel';
+	}
+
+	const callerKey = CALLER_KEYS.get(data);
+	if (callerKey) {
+		return callerKey;
 	}
 
 	const editAction = EDIT_KEYS.get(data);
@@ -69,19 +102,15 @@ export function handleLineInputKey(
 	}
 
 	const code = data.charCodeAt(0);
-	if (code === CTRL_C) {
-		term.writeln('^C');
-		resetLineInput(state);
-		return 'cancel';
-	}
-
 	if (code === ESC || (data.length === 1 && code < FIRST_PRINTABLE)) {
 		return 'ignored';
 	}
 
 	const text = toSingleLine(data);
 	if (text) {
-		insertText(term, state, text);
+		const { buffer, cursor } = state;
+		rewriteFrom(term, state, cursor, buffer.slice(0, cursor) + text + buffer.slice(cursor));
+		moveCursorTo(term, state, cursor + text.length);
 	}
 	return 'handled';
 }
@@ -98,92 +127,97 @@ function toSingleLine(data: string): string {
 		.join('');
 }
 
-function insertText(term: Terminal, state: LineInputState, text: string): void {
-	const before = state.buffer.slice(0, state.cursor);
-	const after = state.buffer.slice(state.cursor);
-	state.buffer = before + text + after;
-	state.cursor += text.length;
+/** Replace the whole input with `text` (history, completion), cursor at `cursor` (default: end). */
+export function replaceLine(
+	term: Terminal,
+	state: LineInputState,
+	text: string,
+	cursor = text.length,
+): void {
+	rewriteFrom(term, state, 0, text);
+	moveCursorTo(term, state, cursor);
+}
 
-	if (!after) {
-		term.write(text);
+/** Write `buffer` as the input after a freshly written prompt, with the cursor at `cursor`. */
+export function restoreLine(
+	term: Terminal,
+	state: LineInputState,
+	buffer: string,
+	cursor = buffer.length,
+): void {
+	resetLineInput(state);
+	replaceLine(term, state, buffer, cursor);
+}
+
+/** Row (relative to the prompt) and column of input position `index`. */
+function cellOf(state: LineInputState, cols: number, index: number): { row: number; col: number } {
+	const offset = state.promptWidth + index;
+	return { row: Math.floor(offset / cols), col: offset % cols };
+}
+
+/** Move the cursor to input position `index`, across wrapped rows if needed. */
+export function moveCursorTo(term: Terminal, state: LineInputState, index: number): void {
+	const from = cellOf(state, term.cols, state.cursor);
+	const to = cellOf(state, term.cols, index);
+	state.cursor = index;
+
+	if (from.row === to.row && from.col === to.col) {
 		return;
 	}
 
-	// Redraw the tail after the insertion point, then move back to the cursor.
-	term.write(text + after);
-	term.write(cursorLeftBy(after.length));
+	const rows = to.row - from.row;
+	const vertical = rows < 0 ? `${CSI}${-rows}A` : rows > 0 ? `${CSI}${rows}B` : '';
+	term.write(`${vertical}${CSI}${to.col + 1}G`);
+}
+
+/**
+ * Rewrite the input from `start` onwards as `buffer`, erasing what was there. Leaves the cursor
+ * at the end of the new input.
+ */
+function rewriteFrom(term: Terminal, state: LineInputState, start: number, buffer: string): void {
+	moveCursorTo(term, state, start);
+
+	// Text that ends exactly at the right edge leaves xterm's cursor waiting to wrap; writing a
+	// space and backspace settles it at the start of the next row, where the maths expects it.
+	const endsAtEdge = buffer.length > start && (state.promptWidth + buffer.length) % term.cols === 0;
+	term.write(`${buffer.slice(start)}${endsAtEdge ? ' \b' : ''}${ERASE_BELOW}`);
+
+	state.buffer = buffer;
+	state.cursor = buffer.length;
 }
 
 function deleteBeforeCursor(term: Terminal, state: LineInputState): void {
-	if (state.cursor === 0) {
+	const { buffer, cursor } = state;
+	if (cursor === 0) {
 		return;
 	}
 
-	const before = state.buffer.slice(0, state.cursor - 1);
-	const after = state.buffer.slice(state.cursor);
-	state.buffer = before + after;
-	state.cursor -= 1;
-
-	if (!after) {
-		term.write('\b \b');
-		return;
-	}
-
-	term.write(`\b${after} `);
-	term.write(cursorLeftBy(after.length + 1));
+	rewriteFrom(term, state, cursor - 1, buffer.slice(0, cursor - 1) + buffer.slice(cursor));
+	moveCursorTo(term, state, cursor - 1);
 }
 
 function deleteAtCursor(term: Terminal, state: LineInputState): void {
-	if (state.cursor >= state.buffer.length) {
+	const { buffer, cursor } = state;
+	if (cursor >= buffer.length) {
 		return;
 	}
 
-	const before = state.buffer.slice(0, state.cursor);
-	const after = state.buffer.slice(state.cursor + 1);
-	state.buffer = before + after;
-
-	if (!after) {
-		term.write('\x1b[P'); // Delete one character at the cursor
-		return;
-	}
-
-	term.write(`${after} `);
-	term.write(cursorLeftBy(after.length + 1));
+	rewriteFrom(term, state, cursor, buffer.slice(0, cursor) + buffer.slice(cursor + 1));
+	moveCursorTo(term, state, cursor);
 }
 
 function moveCursorLeft(term: Terminal, state: LineInputState): void {
-	if (state.cursor === 0) {
-		return;
-	}
-
-	state.cursor -= 1;
-	term.write('\x1b[D');
+	moveCursorTo(term, state, Math.max(0, state.cursor - 1));
 }
 
 function moveCursorRight(term: Terminal, state: LineInputState): void {
-	if (state.cursor >= state.buffer.length) {
-		return;
-	}
-
-	state.cursor += 1;
-	term.write('\x1b[C');
+	moveCursorTo(term, state, Math.min(state.buffer.length, state.cursor + 1));
 }
 
 function moveCursorHome(term: Terminal, state: LineInputState): void {
-	if (state.cursor === 0) {
-		return;
-	}
-
-	term.write(cursorLeftBy(state.cursor));
-	state.cursor = 0;
+	moveCursorTo(term, state, 0);
 }
 
 function moveCursorEnd(term: Terminal, state: LineInputState): void {
-	const remaining = state.buffer.length - state.cursor;
-	if (remaining <= 0) {
-		return;
-	}
-
-	term.write(cursorRightBy(remaining));
-	state.cursor = state.buffer.length;
+	moveCursorTo(term, state, state.buffer.length);
 }

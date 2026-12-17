@@ -24,6 +24,11 @@ const namedScripts = new Map<string, string>();
 
 let repl: ReplState | null = null;
 
+/** Names of the scripts created this session (for Tab completion). */
+export function scriptNames(): string[] {
+	return [...namedScripts.keys()];
+}
+
 export function isScriptsReplActive(): boolean {
 	return repl !== null;
 }

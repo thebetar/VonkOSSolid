@@ -1,26 +1,35 @@
-import { accent, color, heading, muted, wrapStyled } from '@/lib/ansi';
-import { commandSummaryLines } from '@/lib/commands/help';
+import { color, heading, muted, wrapStyled } from '@/lib/ansi';
+import { commandLink } from '@/lib/command-link';
+import { commandSummaryLines, shellCommandNames, shellSummaryLines } from '@/lib/commands/help';
+import { displayPath, getCwd } from '@/lib/fs';
 
 export const os = {
 	osName: 'VonkOS',
 	promptUser: 'guest',
 } as const;
 
+/** `guest@VonkOS:~/blogs$ `, showing the working directory. */
 export function getPrompt(): string {
-	return `${color.brightGreen(`${os.promptUser}@${os.osName}`)}${color.brightBlue(':~$')} `;
+	return `${color.brightGreen(`${os.promptUser}@${os.osName}`)}${color.brightBlue(`:${displayPath(getCwd())}$`)} `;
 }
 
 export function getScriptsPrompt(): string {
 	return `${color.yellow('>')} `;
 }
 
+/** Example commands, each clickable. */
+const TIPS: [string, string][] = [
+	['latest blog', 'blog get latest'],
+	['see experience', 'experience list'],
+	['see resume', 'resume get default'],
+	['command help', 'help blog'],
+	['browse files', 'ls'],
+];
+
 function tipLines(): string[] {
 	return [
 		muted('Tip:'),
-		`  latest blog       ${accent('blog get latest')}`,
-		`  see experience    ${accent('experience list')}`,
-		`  see resume        ${accent('resume get default')}`,
-		`  command help      ${accent('help blog')}`,
+		...TIPS.map(([text, command]) => `  ${text.padEnd(16)}  ${commandLink(command)}`),
 	];
 }
 
@@ -33,6 +42,9 @@ export function getHelpText(): string[] {
 		'',
 		color.brightCyan('Commands:'),
 		...commandSummaryLines(),
+		'',
+		color.brightCyan('Shell:'),
+		...shellSummaryLines(),
 		'',
 		...tipLines(),
 		'',
@@ -49,9 +61,13 @@ export function getWelcomeText(): string[] {
 			color.white,
 		),
 		...wrapStyled('Use the commands below, or help <command> for usage.', color.white),
+		...wrapStyled('Tab completes, the up and down arrows walk through your history.', muted),
 		'',
 		color.brightCyan('Commands:'),
 		...commandSummaryLines(),
+		'',
+		color.brightCyan('Shell:'),
+		...shellCommandNames(),
 		'',
 		...tipLines(),
 		'',

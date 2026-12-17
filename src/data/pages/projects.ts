@@ -1,4 +1,4 @@
-import { collectionListPage, findEntry } from '@/data/pages/list-page';
+import { collectionListPage, findEntry, listItemId } from '@/data/pages/list-page';
 import {
 	accent,
 	collapseWhitespace,
@@ -454,7 +454,7 @@ function findProject(query: string): ProjectEntry | undefined {
 function renderListItem(project: ProjectEntry, idWidth: number): string[] {
 	const language = project.language ? color.magenta(` [${project.language}]`) : '';
 	const lines = [
-		`${color.yellow(project.id.padEnd(idWidth))}  ${strong(project.title)}${language}`,
+		`${listItemId('projects', project.id, idWidth)}  ${strong(project.title)}${language}`,
 	];
 
 	if (project.description) {

@@ -1,4 +1,5 @@
-import { accent, color, heading, muted, success } from '@/lib/ansi';
+import { color, heading, muted, success } from '@/lib/ansi';
+import { commandLink, linkCommands } from '@/lib/command-link';
 import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
 import { fail, getSubcommand, ok } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
@@ -16,6 +17,8 @@ const CHOICE_LABELS: Record<CookieChoice, string> = {
 	decline: color.yellow('declined'),
 };
 
+const COOKIE_COMMANDS = ['cookies accept', 'cookies decline', 'cookies status'];
+
 /** Confirmation shown after changing the choice. */
 const CHOICE_CONFIRMATIONS: Record<CookieChoice, string[]> = {
 	accept: [
@@ -25,7 +28,7 @@ const CHOICE_CONFIRMATIONS: Record<CookieChoice, string[]> = {
 	decline: [
 		color.yellow('Analytics cookies declined.'),
 		muted('Reload the page if tracking was already running this session.'),
-		muted(`Change later with ${accent('cookies accept')}`),
+		`${muted('Change later with ')}${commandLink('cookies accept')}`,
 	],
 };
 
@@ -37,7 +40,11 @@ function statusLines(choice: CookieChoice | null): string[] {
 		'',
 		`Analytics cookies: ${current}`,
 		'',
-		muted('Usage: cookies accept | cookies decline | cookies status'),
+		linkCommands(
+			'Usage: cookies accept | cookies decline | cookies status',
+			COOKIE_COMMANDS,
+			muted,
+		),
 	];
 }
 

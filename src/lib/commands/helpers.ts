@@ -1,4 +1,5 @@
-import { error, muted } from '@/lib/ansi';
+import { error } from '@/lib/ansi';
+import { hintLine } from '@/lib/command-link';
 import type { CommandResult, ScrollTarget } from '@/lib/commands/types';
 
 /** Replace the screen with `lines`. */
@@ -11,10 +12,34 @@ export function append(lines: string[]): CommandResult {
 	return { action: 'append', lines, scrollTo: 'bottom' };
 }
 
+function errorLines(message: string, hint?: string): string[] {
+	return hint ? [error(message), hintLine(hint)] : [error(message)];
+}
+
 /** Show an error message, optionally followed by a muted hint. */
 export function fail(message: string, hint?: string): CommandResult {
-	const lines = hint ? [error(message), muted(hint)] : [error(message)];
-	return ok(lines);
+	return ok(errorLines(message, hint));
+}
+
+/** Like `fail`, but below the current output, as shell commands such as `ls` do. */
+export function failInline(message: string, hint?: string): CommandResult {
+	return append(errorLines(message, hint));
+}
+
+/** Take `flag <value>` out of args (flag matched case-insensitively). */
+export function takeOption(
+	args: string[],
+	flag: string,
+): { value: string | undefined; rest: string[] } {
+	const index = args.findIndex((arg) => arg.toLowerCase() === flag);
+	if (index < 0) {
+		return { value: undefined, rest: args };
+	}
+
+	return {
+		value: args[index + 1] ?? '',
+		rest: [...args.slice(0, index), ...args.slice(index + 2)],
+	};
 }
 
 /** Split args into a lowercased subcommand and the remaining args. */

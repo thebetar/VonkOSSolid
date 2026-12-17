@@ -15,6 +15,7 @@ import {
 	wrapText,
 } from '@/lib/ansi';
 import { fetchBlogViewCounts, formatViewCount, trackBlogView } from '@/lib/blog-stats';
+import { commandLink, wrapLinked } from '@/lib/command-link';
 import { renderMarkdown } from '@/lib/markdown';
 import { type ListPage, listPageSize, paginate, paginationFooter } from '@/lib/paginate';
 
@@ -43,7 +44,26 @@ export function findBlog(query: string): BlogEntry | undefined {
 	);
 }
 
-function renderListItem(blog: BlogEntry, views: number | undefined): string[] {
+/** Command that lists the posts with `tag`. */
+export function tagCommand(tag: string): string {
+	return `blog list --tag ${tag}`;
+}
+
+/** `#tag #tag` wrapped to `width` columns, each tag clickable. */
+function tagLines(blog: BlogEntry, width: number, style: Style): string[] {
+	const labels = blog.tags.map((tag) => `#${tag}`).join(' ');
+
+	return wrapText(labels, width).map((line) =>
+		line
+			.split(' ')
+			.map((tagLabel) => commandLink(tagCommand(tagLabel.slice(1)), style, tagLabel))
+			.join(' '),
+	);
+}
+
+/** The top of a post in a list: number and title (click to open), date, slug, views and tags. */
+export function renderBlogSummary(blog: BlogEntry, views?: number): string[] {
+	const open = `blog get ${blog.slug}`;
 	const id = blog.id.padStart(2);
 	const titleIndent = ' '.repeat(id.length + 2);
 	const [firstTitleLine = '', ...moreTitleLines] = wrapText(
@@ -54,28 +74,57 @@ function renderListItem(blog: BlogEntry, views: number | undefined): string[] {
 		views === undefined ? '' : `  ${color.gray('·')} ${color.yellow(formatViewCount(views))}`;
 
 	return [
-		`${color.yellow(id)}  ${strong(firstTitleLine)}`,
-		...moreTitleLines.map((line) => `${titleIndent}${strong(line)}`),
-		`    ${color.dim(blog.date)}  ${color.blue(blog.slug)}${viewsPart}`,
-		...wrapIndented(blog.description, color.white, 4),
-		'',
+		`${commandLink(open, color.yellow, id)}  ${commandLink(open, strong, firstTitleLine)}`,
+		...moreTitleLines.map((line) => `${titleIndent}${commandLink(open, strong, line)}`),
+		`    ${color.dim(blog.date)}  ${commandLink(open, color.blue, blog.slug)}${viewsPart}`,
+		...tagLines(blog, getWrapWidth() - 4, muted).map((line) => `    ${line}`),
 	];
 }
 
-export async function listBlogs(page: number): Promise<ListPage> {
-	const slice = paginate(blogs, page, listPageSize());
+function renderListItem(blog: BlogEntry, views: number | undefined): string[] {
+	return [...renderBlogSummary(blog, views), ...wrapIndented(blog.description, color.white, 4), ''];
+}
+
+/** Tags with the number of posts that have them, most used first. */
+export function blogTagCounts(): { tag: string; count: number }[] {
+	const counts = new Map<string, number>();
+	for (const tag of blogs.flatMap((blog) => blog.tags)) {
+		counts.set(tag, (counts.get(tag) ?? 0) + 1);
+	}
+
+	return [...counts]
+		.map(([tag, count]) => ({ tag, count }))
+		.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+function listHeader(tag: string | undefined, count: number): string[] {
+	if (!tag) {
+		return wrapStyled(
+			'Newest first. Use: blog get <id|slug|latest>  |  blog list page <n|next|prev>',
+			muted,
+		);
+	}
+
+	return wrapLinked(
+		`${count} posts tagged ${tag}. All posts: blog list  |  All tags: blog tags`,
+		muted,
+		['blog list', 'blog tags'],
+	);
+}
+
+/** One page of posts, newest first, optionally only those with `tag`. */
+export async function listBlogs(page: number, tag?: string): Promise<ListPage> {
+	const posts = tag ? blogs.filter((blog) => blog.tags.includes(tag)) : blogs;
+	const slice = paginate(posts, page, listPageSize());
 	const viewsById = await fetchBlogViewCounts();
 
 	return {
 		lines: [
-			heading('Blogs'),
-			...wrapStyled(
-				'Newest first. Use: blog get <id|slug|latest>  |  blog list page <n|next|prev>',
-				muted,
-			),
+			heading(tag ? `Blogs · #${tag}` : 'Blogs'),
+			...listHeader(tag, posts.length),
 			'',
 			...slice.items.flatMap((blog) => renderListItem(blog, viewsById.get(blog.numericId))),
-			...paginationFooter(slice, 'blog list'),
+			...paginationFooter(slice, tag ? tagCommand(tag) : 'blog list'),
 		],
 		page: slice.page,
 	};
@@ -99,6 +148,9 @@ function renderBlog(blog: BlogEntry, views: number | null): string[] {
 		`${label('ID:')}    ${accent(blog.id)}`,
 		...labeledField(`${label('Slug:')}  `, blog.slug, accent),
 		`${label('Date:')}  ${color.yellow(blog.date)}`,
+		...tagLines(blog, Math.max(16, getWrapWidth() - 8), accent).map(
+			(line, index) => `${index === 0 ? `${label('Tags:')}  ` : FIELD_INDENT}${line}`,
+		),
 		...viewsLine,
 		...labeledField(`${label('Share:')} `, sharePath, (text) => link(sharePath, text)),
 		...labeledField(`${label('URL:')}   `, blog.link, (text) => link(blog.link, text)),

@@ -1,4 +1,5 @@
 import { color, heading, muted, wrapStyled } from '@/lib/ansi';
+import { linkCommands } from '@/lib/command-link';
 import { readStorage, writeStorage } from '@/lib/storage';
 
 const COOKIE_STORAGE_KEY = 'cookie-accept';
@@ -72,7 +73,11 @@ export function cookiePromptLines(): string[] {
 		'',
 		color.white('Accept analytics cookies?'),
 		muted('y / yes to accept · n / no or Enter to decline'),
-		muted('Change later with: cookies accept | cookies decline'),
+		linkCommands(
+			'Change later with: cookies accept | cookies decline',
+			['cookies accept', 'cookies decline'],
+			muted,
+		),
 		'',
 	];
 }

@@ -1,4 +1,4 @@
-import { accent, color, heading, label, muted, wrapStyled } from '@/lib/ansi';
+import { accent, color, heading, hyperlink, label, link, muted, wrapStyled } from '@/lib/ansi';
 
 export const contact = {
 	email: 'info@vonkprogramming.nl',
@@ -17,11 +17,11 @@ export function showContact(): string[] {
 			color.white,
 		),
 		'',
-		`${label('Email:')}          ${accent(contact.email)}`,
-		`${label('GitHub:')}         ${color.blue(contact.github)}`,
-		`${label('LinkedIn:')}       ${color.blue(contact.linkedin)}`,
-		`${label('Stack Overflow:')} ${color.blue(contact.stackoverflow)}`,
-		`${label('Website:')}        ${color.blue(contact.website)}`,
+		`${label('Email:')}          ${hyperlink(`mailto:${contact.email}`, accent(contact.email))}`,
+		`${label('GitHub:')}         ${link(contact.github, contact.github)}`,
+		`${label('LinkedIn:')}       ${link(contact.linkedin, contact.linkedin)}`,
+		`${label('Stack Overflow:')} ${link(contact.stackoverflow, contact.stackoverflow)}`,
+		`${label('Website:')}        ${link(contact.website, contact.website)}`,
 		'',
 		muted('Prefer email for project inquiries.'),
 	];

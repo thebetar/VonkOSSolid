@@ -1,4 +1,5 @@
 import { isNarrowTerminal } from '@/lib/ansi';
+import { openInNewTab } from '@/lib/browser';
 import { isMobileViewport } from '@/lib/viewport';
 
 /** Marker prefix for lines that should render as inline terminal images. */
@@ -176,4 +177,25 @@ export function buildInlineImageSequence(
 	// `size` MUST be the exact decoded byte length — a wrong estimate makes ImageAddon
 	// abort the sequence silently (often only some images in a post appear).
 	return `\x1b]1337;File=inline=1;width=${widthPercent}%;preserveAspectRatio=1;size=${size}:${base64}\x07`;
+}
+
+/** Fill an xterm decoration element with a clickable image (once per element). */
+export function mountInlineImage(element: HTMLElement, src: string): void {
+	if (element.dataset.blogImage === '1') {
+		return;
+	}
+
+	element.dataset.blogImage = '1';
+	element.classList.add('terminal-inline-image');
+
+	const img = document.createElement('img');
+	img.src = src;
+	img.alt = '';
+	img.draggable = false;
+	img.addEventListener('click', (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		openInNewTab(src);
+	});
+	element.appendChild(img);
 }

@@ -1,4 +1,5 @@
-import { accent, color, heading, label, link, muted, wrapStyled } from '@/lib/ansi';
+import { accent, color, heading, label, muted, wrapStyled } from '@/lib/ansi';
+import { commandLink } from '@/lib/command-link';
 
 const aboutParagraphs = [
 	'With nearly a decade of professional experience, I am a developer specializing in PHP, JavaScript, and Python, with a passion for C++ and Go. As a freelancer, I am dedicated to delivering high-quality software and continuously expanding my skills.',
@@ -8,10 +9,13 @@ const aboutParagraphs = [
 
 export function showAbout(): string[] {
 	const links = [
-		link('/projects', 'projects list'),
-		link('/blogs', 'blog list'),
-		link('/blogs/latest', 'blog get latest'),
-	];
+		'projects list',
+		'blog list',
+		'blog get latest',
+		'experience list',
+		'skills list',
+		'contact',
+	].map((command) => commandLink(command, color.blue));
 
 	return [
 		heading('About'),
@@ -20,8 +24,6 @@ export function showAbout(): string[] {
 		`${label('Role:')}  ${accent('Full-Stack Engineer')} | ${accent('Custom Software Solutions')}`,
 		'',
 		...aboutParagraphs.flatMap((paragraph) => [...wrapStyled(paragraph, color.white), '']),
-		muted('See also: ') +
-			links.join(muted(' | ')) +
-			muted(' | experience list | skills list | contact'),
+		muted('See also: ') + links.join(muted(' | ')),
 	];
 }

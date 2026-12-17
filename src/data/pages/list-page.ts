@@ -1,4 +1,5 @@
-import { heading, muted, wrapStyled } from '@/lib/ansi';
+import { color, heading, muted, wrapStyled } from '@/lib/ansi';
+import { commandLink } from '@/lib/command-link';
 import { type ListPage, paginate, paginationFooter } from '@/lib/paginate';
 
 interface CollectionListOptions<T> {
@@ -34,6 +35,11 @@ export function collectionListPage<T extends { id: string }>({
 		],
 		page: slice.page,
 	};
+}
+
+/** An entry id in a list, padded to `idWidth` and opening the entry when clicked. */
+export function listItemId(command: string, id: string, idWidth: number): string {
+	return commandLink(`${command} get ${id}`, color.yellow, id) + ' '.repeat(idWidth - id.length);
 }
 
 /**

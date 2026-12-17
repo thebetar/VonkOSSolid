@@ -6,6 +6,7 @@ import {
 	skillTypeOrder,
 } from '@/data/pages/skills.type';
 import { color, getWrapWidth, heading, isNarrowTerminal, muted, wrapStyled } from '@/lib/ansi';
+import { commandLink, hintLine, wrapLinked } from '@/lib/command-link';
 
 const MAX_LEVEL = 5;
 /** Below this width, skill tables collapse into compact rows without a header. */
@@ -784,6 +785,11 @@ function categoryCommandToken(type: SkillType): string {
 	return type.toLowerCase().replaceAll('_', '-');
 }
 
+/** Every category token, in display order (for completion and the file tree). */
+export function skillCategoryTokens(): string[] {
+	return skillTypeOrder.map(categoryCommandToken);
+}
+
 function renderCategoryEntries(style: CategoryListStyle): string[] {
 	const width = getWrapWidth();
 
@@ -792,15 +798,16 @@ function renderCategoryEntries(style: CategoryListStyle): string[] {
 		const count = skillsOfType(type).length;
 		const categoryLabel = `${skillTypeLabels[type]} (${count})`;
 		const left = style === 'command' ? `skills get ${token}` : token;
+		const leftLink = commandLink(`skills get ${token}`, color.yellow, left);
 
 		// Stack on narrow screens so long tokens don't overflow.
 		if (isNarrowTerminal() || left.length + 4 + categoryLabel.length > width) {
-			return [`  ${color.yellow(left)}`, muted(`    ${categoryLabel}`)];
+			return [`  ${leftLink}`, muted(`    ${categoryLabel}`)];
 		}
 
 		const pad = ' '.repeat(Math.max(2, CATEGORY_LABEL_COLUMN[style] - left.length));
 		return [
-			`  ${color.yellow(left)}${pad}${color.brightWhite(skillTypeLabels[type])}  ${color.dim(`(${count})`)}`,
+			`  ${leftLink}${pad}${color.brightWhite(skillTypeLabels[type])}  ${color.dim(`(${count})`)}`,
 		];
 	});
 }
@@ -820,7 +827,7 @@ export function listTopSkills(): string[] {
 		'',
 		...renderCategoryEntries('command'),
 		'',
-		muted('Also: skills get categories'),
+		hintLine('Also: skills get categories'),
 	];
 }
 
@@ -831,7 +838,7 @@ export function listSkillCategories(): string[] {
 		'',
 		...renderCategoryEntries('token'),
 		'',
-		muted('Example: skills get frameworks'),
+		`${muted('Example: ')}${commandLink('skills get frameworks', muted)}`,
 	];
 }
 
@@ -841,7 +848,10 @@ function listCategory(type: SkillType): string[] {
 		'',
 		...renderSkillRows(skillsOfType(type).sort(compareSkills)),
 		'',
-		...wrapStyled('Back: skills list  |  skills get categories', muted),
+		...wrapLinked('Back: skills list  |  skills get categories', muted, [
+			'skills list',
+			'skills get categories',
+		]),
 	];
 }
 

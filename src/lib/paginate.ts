@@ -1,7 +1,11 @@
-import { isNarrowTerminal, muted, wrapStyled } from '@/lib/ansi';
+import { getWrapWidth, isNarrowTerminal, muted, wrapStyled } from '@/lib/ansi';
+import { commandLink } from '@/lib/command-link';
 
 const DEFAULT_PAGE_SIZE = 5;
 const MOBILE_PAGE_SIZE = 4;
+
+/** Between the two page commands in the footer. */
+const SEPARATOR = '  ·  ';
 
 const NEXT_TOKENS = new Set(['n', 'next']);
 const PREV_TOKENS = new Set(['p', 'prev', 'previous']);
@@ -39,19 +43,38 @@ export function paginate<T>(items: T[], page: number, pageSize = DEFAULT_PAGE_SI
 	};
 }
 
+/**
+ * `Next: <cmd> page next  ·  <cmd> page 3`, both clickable. When that does not fit, each
+ * command gets a line of its own so wrapping never splits one.
+ */
+function pageNavLines(label: string, commands: [string, string]): string[] {
+	const [first, second] = commands.map((command) => commandLink(command, muted));
+	const prefix = `${label}: `;
+
+	if (`${prefix}${commands.join(SEPARATOR)}`.length <= getWrapWidth()) {
+		return [`${muted(prefix)}${first}${muted(SEPARATOR)}${second}`];
+	}
+
+	return [`${muted(prefix)}${first}`, `${' '.repeat(prefix.length)}${second}`];
+}
+
 export function paginationFooter(slice: PageSlice<unknown>, commandHint: string): string[] {
 	const { page, totalPages, totalItems } = slice;
-	const lines = [`Page ${page}/${totalPages} · ${totalItems} items`];
+	const lines = ['', ...wrapStyled(`Page ${page}/${totalPages} · ${totalItems} items`, muted)];
 
 	if (page < totalPages) {
-		lines.push(`Next: ${commandHint} page next  ·  ${commandHint} page ${page + 1}`);
+		lines.push(
+			...pageNavLines('Next', [`${commandHint} page next`, `${commandHint} page ${page + 1}`]),
+		);
 	}
 
 	if (page > 1) {
-		lines.push(`Prev: ${commandHint} page prev  ·  ${commandHint} page ${page - 1}`);
+		lines.push(
+			...pageNavLines('Prev', [`${commandHint} page prev`, `${commandHint} page ${page - 1}`]),
+		);
 	}
 
-	return ['', ...lines.flatMap((line) => wrapStyled(line, muted))];
+	return lines;
 }
 
 /** Lowercase a page token and spell "previous" as "prev" (used in URLs and commands). */

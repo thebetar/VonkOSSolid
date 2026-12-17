@@ -17,6 +17,8 @@ interface CommandHelpDocs {
 
 export interface CommandHelpEntry extends CommandHelpDocs {
 	aliases: string[];
+	/** Shell utilities (ls, clear, …) are listed in their own section. */
+	shell: boolean;
 }
 
 const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
@@ -80,9 +82,19 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 		usage: [
 			{ args: '', description: 'This help page' },
 			{ args: 'list [page <n|next|prev>]', description: 'List posts' },
+			{ args: 'list --tag <tag> [page <n|next|prev>]', description: 'List posts with a tag' },
 			{ args: 'get <id|slug|latest>', description: 'Show a full post' },
+			{ args: 'tags', description: 'List all tags' },
+			{ args: 'search <term>', description: 'Search titles, tags and text' },
 		],
-		examples: ['blog list', 'blog get latest', 'blog list page next'],
+		examples: [
+			'blog list',
+			'blog get latest',
+			'blog list page next',
+			'blog tags',
+			'blog list --tag development',
+			'blog search mcp',
+		],
 	},
 	{
 		name: 'experience',
@@ -168,13 +180,103 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 		],
 		notes: ['resume get  ≡  resume get default  ≡  resume get long en'],
 	},
+	{
+		name: 'ls',
+		summary: 'List files',
+		about:
+			'List a directory of the VonkOS file tree. Every file is a page of this site: open it with cat, or click it.',
+		usage: [
+			{ args: '', description: 'List the current directory' },
+			{ args: '<path>', description: 'List another directory' },
+		],
+		examples: ['ls', 'ls ~/blogs', 'ls projects'],
+	},
+	{
+		name: 'cd',
+		summary: 'Change directory',
+		about: 'Move around the file tree. The prompt shows where you are.',
+		usage: [
+			{ args: '', description: 'Go to the home directory (~)' },
+			{ args: '<path>', description: 'Go to a directory: blogs, ~/projects, ..' },
+		],
+		examples: ['cd blogs', 'cd ..', 'cd ~'],
+	},
+	{
+		name: 'cat',
+		summary: 'Show a file',
+		about:
+			'Show a file from the file tree. Files are pages, so cat ~/blogs/mcp-tools.md shows the same post as blog get mcp-tools.',
+		usage: [{ args: '<file>', description: 'Show a file' }],
+		examples: ['cat about.txt', 'cat ~/now.txt', 'cat ~/blogs/mcp-tools.md'],
+	},
+	{
+		name: 'pwd',
+		summary: 'Print the working directory',
+		about: 'Print the full path of the current directory.',
+		usage: [{ args: '', description: 'Print the working directory' }],
+		examples: ['pwd'],
+	},
+	{
+		name: 'grep',
+		summary: 'Search blog posts',
+		about:
+			'Search the titles, descriptions, tags and text of all blog posts (not case-sensitive). The same as blog search.',
+		usage: [{ args: '<term>', description: 'Posts that contain the term' }],
+		examples: ['grep mcp', 'grep raspberry pi'],
+	},
+	{
+		name: 'history',
+		summary: 'Commands you typed',
+		about:
+			'List the commands you typed, saved in this browser. At the prompt, the up and down arrows walk through them; click one to run it again.',
+		usage: [
+			{ args: '', description: 'List earlier commands' },
+			{ args: 'clear', description: 'Forget them' },
+		],
+		examples: ['history', 'history clear'],
+	},
+	{
+		name: 'clear',
+		summary: 'Clear the screen',
+		about: 'Clear the screen. Ctrl+L does the same and keeps what you are typing.',
+		usage: [{ args: '', description: 'Clear the screen' }],
+		examples: ['clear'],
+	},
+	{
+		name: 'whoami',
+		summary: 'Who you are here',
+		about: 'Print the user you are logged in as.',
+		usage: [{ args: '', description: 'Print your user' }],
+		examples: ['whoami'],
+	},
+	{
+		name: 'neofetch',
+		summary: 'System information',
+		about: 'Show VonkOS system information next to its logo.',
+		usage: [{ args: '', description: 'Show system information' }],
+		examples: ['neofetch'],
+	},
+	{
+		name: 'gui',
+		summary: 'Open the graphical website',
+		about: 'Leave the terminal: opens vonkprogramming.nl in a new tab.',
+		usage: [{ args: '', description: 'Open the website' }],
+		examples: ['gui', 'startx'],
+	},
+	{
+		name: 'reboot',
+		summary: 'Restart VonkOS',
+		about: 'Clear the screen and play the boot sequence again.',
+		usage: [{ args: '', description: 'Restart' }],
+		examples: ['reboot'],
+	},
 ];
 
 /** Help docs with aliases taken from the command catalog. */
-export const COMMAND_HELP: CommandHelpEntry[] = COMMAND_HELP_DOCS.map((docs) => ({
-	...docs,
-	aliases: [...(findCatalogEntry(docs.name)?.aliases ?? [])],
-}));
+export const COMMAND_HELP: CommandHelpEntry[] = COMMAND_HELP_DOCS.map((docs) => {
+	const entry = findCatalogEntry(docs.name);
+	return { ...docs, aliases: [...(entry?.aliases ?? [])], shell: entry?.kind === 'shell' };
+});
 
 /** Help entry for a command name or alias. */
 export function findCommandHelp(query: string): CommandHelpEntry | undefined {

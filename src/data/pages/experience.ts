@@ -1,10 +1,11 @@
-import { collectionListPage, findEntry } from '@/data/pages/list-page';
+import { collectionListPage, findEntry, listItemId } from '@/data/pages/list-page';
 import {
 	accent,
 	collapseWhitespace,
 	color,
 	heading,
 	label,
+	link,
 	muted,
 	strong,
 	wrapIndented,
@@ -314,7 +315,7 @@ export function listExperience(page: number): ListPage {
 		items: experience,
 		page,
 		renderItem: (entry, idWidth) => [
-			`${color.yellow(entry.id.padEnd(idWidth))}  ${strong(entry.name)}  ${color.dim(period(entry))}`,
+			`${listItemId('experience', entry.id, idWidth)}  ${strong(entry.name)}  ${color.dim(period(entry))}`,
 			`  ${accent(entry.title)}`,
 			...wrapIndented(entry.summary, color.white),
 		],
@@ -330,7 +331,7 @@ function renderExperience(entry: ExperienceEntry): string[] {
 		`${label('When:')}   ${color.yellow(period(entry))}`,
 		`${label('Where:')}  ${muted(entry.location)}`,
 		`${label('Skills:')} ${entry.skills.map((skill) => color.magenta(skill)).join(muted(', '))}`,
-		`${label('Link:')}   ${color.blue(entry.link)}`,
+		`${label('Link:')}   ${link(entry.link, entry.link)}`,
 		'',
 		...wrapStyled(entry.description, color.white),
 	];
