@@ -1,4 +1,5 @@
 import { color, heading, muted, wrapStyled } from '@/lib/ansi';
+import { readStorage, writeStorage } from '@/lib/storage';
 
 const COOKIE_STORAGE_KEY = 'cookie-accept';
 const SPARK_TRACKER_ID = 'spark-tracker';
@@ -11,7 +12,7 @@ const DECLINE_ANSWERS = new Set(['n', 'no', 'deny', 'decline']);
 export type CookieChoice = 'accept' | 'decline';
 
 export function getCookieChoice(): CookieChoice | null {
-	const value = localStorage.getItem(COOKIE_STORAGE_KEY);
+	const value = readStorage(COOKIE_STORAGE_KEY);
 	return value === 'accept' || value === 'decline' ? value : null;
 }
 
@@ -48,7 +49,7 @@ function loadAnalytics(): void {
 }
 
 export function applyCookieChoice(choice: CookieChoice): void {
-	localStorage.setItem(COOKIE_STORAGE_KEY, choice);
+	writeStorage(COOKIE_STORAGE_KEY, choice);
 	if (choice === 'accept') {
 		loadAnalytics();
 	}

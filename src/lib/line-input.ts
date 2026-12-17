@@ -12,6 +12,8 @@ type EditAction = (term: Terminal, state: LineInputState) => void;
 const ENTER = '\r';
 const CTRL_C = 3;
 const FIRST_PRINTABLE = 32;
+const ESC = 0x1b;
+const DEL = '\u007f';
 
 /** Escape sequences that move the cursor `count` columns left or right. */
 const cursorLeftBy = (count: number) => `\x1b[${count}D`;
@@ -73,27 +75,42 @@ export function handleLineInputKey(
 		return 'cancel';
 	}
 
-	if (code < FIRST_PRINTABLE) {
+	if (code === ESC || (data.length === 1 && code < FIRST_PRINTABLE)) {
 		return 'ignored';
 	}
 
-	insertChar(term, state, data);
+	const text = toSingleLine(data);
+	if (text) {
+		insertText(term, state, text);
+	}
 	return 'handled';
 }
 
-function insertChar(term: Terminal, state: LineInputState, ch: string): void {
+/**
+ * Make typed or pasted text fit on the input line: line breaks and tabs become spaces
+ * (a trailing line break is dropped, so a paste never runs a command), and other control
+ * characters are removed.
+ */
+function toSingleLine(data: string): string {
+	const singleLine = data.replace(/[\r\n]+$/, '').replace(/\r\n|[\r\n\t]/g, ' ');
+	return Array.from(singleLine)
+		.filter((ch) => ch.charCodeAt(0) >= FIRST_PRINTABLE && ch !== DEL)
+		.join('');
+}
+
+function insertText(term: Terminal, state: LineInputState, text: string): void {
 	const before = state.buffer.slice(0, state.cursor);
 	const after = state.buffer.slice(state.cursor);
-	state.buffer = before + ch + after;
-	state.cursor += 1;
+	state.buffer = before + text + after;
+	state.cursor += text.length;
 
 	if (!after) {
-		term.write(ch);
+		term.write(text);
 		return;
 	}
 
 	// Redraw the tail after the insertion point, then move back to the cursor.
-	term.write(ch + after);
+	term.write(text + after);
 	term.write(cursorLeftBy(after.length));
 }
 

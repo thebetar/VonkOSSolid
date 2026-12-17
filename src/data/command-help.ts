@@ -127,7 +127,7 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 			{ args: 'get categories', description: 'List categories' },
 			{ args: 'get <category>', description: 'Skills in a category' },
 		],
-		examples: ['skills list', 'skills get categories', 'skills get python'],
+		examples: ['skills list', 'skills get categories', 'skills get frameworks'],
 	},
 	{
 		name: 'scripts',

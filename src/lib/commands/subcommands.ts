@@ -20,11 +20,9 @@ export async function runSubcommands(
 	}
 
 	const sub = first.toLowerCase();
-	const handler = handlers[sub];
-
-	if (!handler) {
+	if (!Object.hasOwn(handlers, sub)) {
 		return fail(`Unknown ${name} command: ${sub}`, `Try: ${name} help`);
 	}
 
-	return handler(rest);
+	return handlers[sub](rest);
 }

@@ -848,11 +848,13 @@ function listCategory(type: SkillType): string[] {
 /** Match a category by alias/token (`frameworks`, `programming-language`) or by its label. */
 function resolveCategory(query: string): SkillType | undefined {
 	const q = query.trim().toLowerCase();
+	const token = q.replaceAll(' ', '-');
 
-	return (
-		skillTypeAliases[q.replaceAll(' ', '-')] ??
-		skillTypeOrder.find((type) => skillTypeLabels[type].toLowerCase() === q)
-	);
+	if (Object.hasOwn(skillTypeAliases, token)) {
+		return skillTypeAliases[token];
+	}
+
+	return skillTypeOrder.find((type) => skillTypeLabels[type].toLowerCase() === q);
 }
 
 export function showSkillCategory(query: string): string[] | null {

@@ -2,6 +2,7 @@ import { accent, color, heading, muted, success } from '@/lib/ansi';
 import { commandHelpResult, isHelpArg } from '@/lib/commands/help';
 import { fail, ok } from '@/lib/commands/helpers';
 import type { CommandResult } from '@/lib/commands/types';
+import { readStorage, writeStorage } from '@/lib/storage';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STORAGE_KEY = 'subscribed-email';
@@ -52,7 +53,7 @@ function subscribePage(...lines: string[]): CommandResult {
 }
 
 function showCurrentSubscription(): CommandResult {
-	const existing = localStorage.getItem(STORAGE_KEY);
+	const existing = readStorage(STORAGE_KEY);
 
 	if (!existing) {
 		return fail('Usage: subscribe <email>', 'Get an email when a new blog post is published.');
@@ -91,7 +92,7 @@ function subscriptionResult(email: string, response: SubscribeResponse): Command
 		return fail(response.message);
 	}
 
-	localStorage.setItem(STORAGE_KEY, email);
+	writeStorage(STORAGE_KEY, email);
 
 	if (response.kind === 'exists') {
 		return subscribePage(
