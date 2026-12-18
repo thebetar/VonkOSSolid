@@ -19,6 +19,8 @@ ServerSignature Off
       # Security Headers
       Header unset Server
       Header unset X-Powered-By
+      # HSTS: browsers use only https for this site for a year (undo by sending max-age=0)
+      Header always set Strict-Transport-Security "max-age=31536000"
       Header set Content-Security-Policy "default-src 'self' 'unsafe-inline'; img-src * data:; style-src 'self' 'unsafe-inline' data:; style-src-elem 'self' 'unsafe-inline' data:; font-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' www.googletagmanager.com cdn.jsdelivr.net; script-src-elem 'self' 'unsafe-inline' www.googletagmanager.com cdn.jsdelivr.net; connect-src 'self' https://api.ipify.org qcginwkfkawkktlmdiwa.supabase.co;"
 
       # ----------------------------------------------------------------------
@@ -27,10 +29,11 @@ ServerSignature Off
       <IfModule mod_rewrite.c>
             RewriteEngine On
 
-            # 0. Force HTTPS. The site sits behind Cloudflare; on Flexible SSL Cloudflare talks
-            # to this server over plain HTTP, so %{HTTPS} is always "off" here and would loop.
-            # CF-Visitor carries the scheme the visitor used. Without Cloudflare (no header)
-            # nothing happens.
+            # 0. Force HTTPS: the site is only served over HTTPS. %{HTTPS} off catches
+            # plain-HTTP requests to this server itself. Behind Cloudflare (Full strict) the hop
+            # to this server is always HTTPS, so CF-Visitor (the scheme the visitor used) is what
+            # tells us the visitor came in over http.
+            RewriteCond %{HTTPS} off [OR]
             RewriteCond %{HTTP:CF-Visitor} \"scheme\":\"http\"
             RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
