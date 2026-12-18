@@ -44,8 +44,9 @@ jobs:
       - name: 📁 Publish
         uses: Creepios/sftp-action@v1.0.5
         with:
-          host: "ssh.strato.com"
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          host: "157.97.106.165"
+          port: 22
+          username: ${{ secrets.DEPLOY_USER }}
+          privateKey: ${{ secrets.DEPLOY_SSH_KEY }}
           localPath: "./dist"
           remotePath: "./vonk-os"
