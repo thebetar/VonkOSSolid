@@ -76,7 +76,7 @@ function replBanner(name: string | null, loaded: string[]): string[] {
 
 function startRepl(name: string | null, initial: string[]): CommandResult {
 	repl = { name, lines: [...initial] };
-	return ok(replBanner(name, initial), 'bottom');
+	return { ...ok(replBanner(name, initial), 'bottom'), hideHelpTip: true };
 }
 
 /**

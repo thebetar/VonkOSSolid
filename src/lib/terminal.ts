@@ -16,6 +16,7 @@ import {
 import { canReplayBoot, markBooted, playBoot, shouldPlayBoot } from '@/lib/boot';
 import { openInNewTab, syncUrlForCommand, triggerDownload } from '@/lib/browser';
 import { type CommandResult, runCommand, type ScrollTarget } from '@/lib/commands';
+import { withHelpTip } from '@/lib/commands/helpers';
 import { evalScriptsLine, exitScriptsRepl, isScriptsReplActive } from '@/lib/commands/scripts';
 import { candidateLabel, completeLine, completionReplacement } from '@/lib/completion';
 import {
@@ -459,7 +460,7 @@ export class TerminalSession {
 				this.finishPage(result.scrollTo ?? 'bottom');
 				return;
 			case 'print':
-				await this.printPage(result.lines ?? [], result.scrollTo ?? 'top');
+				await this.printPage(withHelpTip(result), result.scrollTo ?? 'top');
 				return;
 			case 'clear':
 				await this.clearPage();

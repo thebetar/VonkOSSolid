@@ -43,13 +43,18 @@ function blogSearch(args: string[], usage: string): CommandResult {
 	return term ? ok(searchBlogs(term)) : fail(`Usage: ${usage} <term>`, 'Try: blog tags');
 }
 
+/** `help` without arguments: the command overview, which needs no tip pointing to itself. */
+function helpOverview(): CommandResult {
+	return { ...ok(getHelpText()), hideHelpTip: true };
+}
+
 function grep(args: string[]): CommandResult {
 	const result = blogSearch(args, 'grep');
 	return args.length > 0 ? { ...result, canonical: `blog search ${args.join(' ')}` } : result;
 }
 
 const handlers: Record<CommandName, CommandHandler> = {
-	help: (args) => (args[0] ? commandHelpResult(args[0]) : ok(getHelpText())),
+	help: (args) => (args[0] ? commandHelpResult(args[0]) : helpOverview()),
 	about: staticPage('about', showAbout),
 	contact: staticPage('contact', showContact),
 	now: staticPage('now', showNow),
