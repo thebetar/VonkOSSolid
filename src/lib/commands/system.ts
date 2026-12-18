@@ -32,5 +32,6 @@ export function guiCommand(): CommandResult {
 			`${muted('Nothing happened? Open it yourself:')} ${link(website, website)}`,
 		]),
 		openUrl: website,
+		hideHelpTip: true,
 	};
 }

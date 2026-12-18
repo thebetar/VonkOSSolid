@@ -37,6 +37,8 @@ Lars Vonk's portfolio rendered as an interactive terminal. See `README.md` for s
    Actions `clear` and `reboot` are handled by the session. Optional fields: `download`,
    `openUrl` (new tab), and `canonical` (the page command a result stands for, e.g.
    `cat about.txt` → `about`; used for the URL and the resize replay). Async handlers are fine.
+   The terminal adds a muted `Tip: type help …` line under every printed page; `hideHelpTip`
+   leaves it out (`fail`, the `help` overview, the REPL banner, downloads and `gui` set it).
 3. Help text lives in `src/data/command-help.ts`; `<command> help` and `help <command>` render it.
    Subcommand-style commands use `runSubcommands`; browsable lists use `collectionCommand`.
 4. Shareable commands get a mapping in `routes.ts` in both directions.

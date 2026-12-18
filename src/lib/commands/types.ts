@@ -26,4 +26,6 @@ export interface CommandResult {
 	 * after a resize, e.g. `blog get <slug>` for `cat ~/blogs/<slug>.md`.
 	 */
 	canonical?: string;
+	/** Leave out the help tip under a printed page (errors, the help overview, the REPL, …). */
+	hideHelpTip?: boolean;
 }

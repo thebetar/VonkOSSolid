@@ -92,6 +92,7 @@ function resumeResult(
 			url: getResumePdfPath(variant, locale),
 			filename: getResumePdfFilename(variant, locale),
 		};
+		result.hideHelpTip = true;
 	}
 
 	return result;

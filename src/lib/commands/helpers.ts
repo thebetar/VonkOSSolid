@@ -1,10 +1,28 @@
 import { error } from '@/lib/ansi';
-import { hintLine } from '@/lib/command-link';
+import { helpTipLine, hintLine } from '@/lib/command-link';
 import type { CommandResult, ScrollTarget } from '@/lib/commands/types';
 
 /** Replace the screen with `lines`. */
 export function ok(lines: string[], scrollTo: ScrollTarget = 'top'): CommandResult {
 	return { action: 'print', lines, scrollTo };
+}
+
+/**
+ * The lines a printed page shows: its own lines plus a tip that points back to `help`,
+ * unless the result opts out. Added at render time, so a resize replay never doubles it.
+ */
+export function withHelpTip(result: CommandResult): string[] {
+	const lines = result.lines ?? [];
+	if (lines.length === 0 || result.hideHelpTip) {
+		return lines;
+	}
+
+	// A page that ends with a blank line keeps that gap between the tip and the prompt.
+	if (lines[lines.length - 1] === '') {
+		return [...lines, helpTipLine(), ''];
+	}
+
+	return [...lines, '', helpTipLine()];
 }
 
 /** Add `lines` below the current output (used by the scripts REPL). */
@@ -18,7 +36,7 @@ function errorLines(message: string, hint?: string): string[] {
 
 /** Show an error message, optionally followed by a muted hint. */
 export function fail(message: string, hint?: string): CommandResult {
-	return ok(errorLines(message, hint));
+	return { ...ok(errorLines(message, hint)), hideHelpTip: true };
 }
 
 /** Like `fail`, but below the current output, as shell commands such as `ls` do. */

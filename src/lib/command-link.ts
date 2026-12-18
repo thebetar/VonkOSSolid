@@ -35,6 +35,11 @@ export function hintLine(hint: string): string {
 	return `${muted(`${match[1]}: `)}${commandLink(match[2], muted)}`;
 }
 
+/** Muted tip under pages that points back to the command overview; `help` is clickable. */
+export function helpTipLine(): string {
+	return linkCommands('Tip: type help to see all commands', ['help'], muted);
+}
+
 const WORD_CHAR = /[\w-]/;
 
 /** True when `text[start, end)` is not part of a longer word, e.g. `page 1` inside `page 12`. */
