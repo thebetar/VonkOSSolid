@@ -33,6 +33,16 @@ function slugify(title: string): string {
 
 export const projects: ProjectEntry[] = [
 	{
+		id: 'decision-tagger',
+		title: 'decision-tagger',
+		description: collapseWhitespace(
+			'decision-tagger tags text, such as a note, summary or transcript, with tags from your own list, using a local decision model in Ollama. The model writes no text: it answers one yes or no question per tag with a probability, and the most likely tags that pass a threshold are applied, which makes tagging fast and repeatable. It works as a command line tool and as a TypeScript library, and includes an evaluation script that I used to compare models on my own blog posts.',
+		),
+		githubUrl: 'https://github.com/thebetar/decision-tagger',
+		language: 'typescript',
+		sortDate: '2026-12',
+	},
+	{
 		id: 'hive-mcp-demo',
 		title: 'Hive MCP Demo',
 		description: collapseWhitespace(
