@@ -42,9 +42,14 @@ const CALLER_KEYS = new Map<string, LineInputKey>([
 	['\x0c', 'clear-screen'], // Ctrl+L
 ]);
 
+/** Accepts a shown suggestion; a tap on the suggestion is passed on as this key. */
+export const ARROW_RIGHT = '\x1b[C';
+/** A tap this many columns beside the suggestion still counts, as fingers are not precise. */
+const TAP_SLACK_COLS = 3;
+
 /** Keys that take over the suggestion while one is shown (else they just move the cursor). */
 const ACCEPT_SUGGESTION_KEYS = new Set([
-	'\x1b[C', // Arrow right
+	ARROW_RIGHT,
 	'\x1bOC',
 	'\x1b[F', // End
 	'\x1bOF',
@@ -59,7 +64,7 @@ const EDIT_KEYS = new Map<string, EditAction>([
 	['\b', deleteBeforeCursor],
 	['\x1b[D', moveCursorLeft], // Arrow left
 	['\x1bOD', moveCursorLeft],
-	['\x1b[C', moveCursorRight], // Arrow right
+	[ARROW_RIGHT, moveCursorRight],
 	['\x1bOC', moveCursorRight],
 	['\x1b[H', moveCursorHome], // Home
 	['\x1bOH', moveCursorHome],
@@ -190,11 +195,38 @@ export function showSuggestion(term: Terminal, state: LineInputState, suggestion
 	state.suggestion = suggestion;
 }
 
-function hideSuggestion(term: Terminal, state: LineInputState): void {
+export function hideSuggestion(term: Terminal, state: LineInputState): void {
 	if (state.suggestion) {
 		term.write(ERASE_BELOW);
 		state.suggestion = '';
 	}
+}
+
+/**
+ * Whether a tap in column `col`, `rowsBelowCursor` rows below the cursor, is meant for the
+ * suggestion: on it, slightly beside it, or on the empty row right under it.
+ */
+export function isOnSuggestion(
+	term: Terminal,
+	state: LineInputState,
+	col: number,
+	rowsBelowCursor: number,
+): boolean {
+	if (!state.suggestion) {
+		return false;
+	}
+
+	const first = cellOf(state, term.cols, state.cursor);
+	const last = cellOf(state, term.cols, state.suggestion.length - 1);
+	const tapped = first.row + rowsBelowCursor;
+	if (tapped < first.row || tapped > last.row + 1) {
+		return false;
+	}
+
+	const row = Math.min(tapped, last.row);
+	const afterStart = row > first.row || col >= first.col - TAP_SLACK_COLS;
+	const beforeEnd = row < last.row || col <= last.col + TAP_SLACK_COLS;
+	return afterStart && beforeEnd;
 }
 
 /** Row (relative to the prompt) and column of input position `index`. */

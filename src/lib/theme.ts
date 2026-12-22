@@ -201,9 +201,11 @@ export function applyThemeToDocument(theme: ThemeDefinition = getTheme()): void 
 
 	const root = document.documentElement;
 	const background = theme.terminal.background ?? MODERN_PALETTE.background ?? '';
+	const foreground = theme.terminal.foreground ?? MODERN_PALETTE.foreground ?? '';
 	root.dataset.theme = theme.name;
 	root.dataset.crt = isCrtEnabled() ? 'on' : 'off';
 	root.style.setProperty('--terminal-bg', background);
+	root.style.setProperty('--terminal-fg', foreground);
 	root.style.setProperty('--crt-glow', theme.glow);
 	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
 }

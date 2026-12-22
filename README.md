@@ -16,8 +16,8 @@ Vite. A small PHP backend (`public/scripts/`) stores blog view counts and newsle
   (search the blog), `history` (`history clear`), `clear` / Ctrl+L, `whoami`, `neofetch`,
   `gui` / `startx` (opens the regular website) and `reboot`.
 - **Keys**: Tab completes commands, subcommands, ids, tags and paths (press it twice to list the
-  options). While typing, the most likely line is shown greyed out: → or End accepts it, ↑ / ↓ cycle
-  through all options (`blog` → `blog list`, `blog get`, …). At an empty prompt ↑ / ↓ walk through
+  options). While typing, the most likely line is shown greyed out: →, End or a tap accepts it, ↑ / ↓
+  cycle through all options (`blog` → `blog list`, `blog get`, …). At an empty prompt ↑ / ↓ walk through
   the history, which is kept in localStorage (last 100 entries).
 - **Blog**: `blog tags`, `blog list --tag <tag> [page <n>]` and `blog search <term>`.
 - **Look**: `theme <green|amber|white|modern>` and `crt on|off`, both saved in localStorage.
