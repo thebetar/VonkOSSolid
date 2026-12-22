@@ -21,7 +21,7 @@ import { findNode, resolvePath, sortedChildren } from '@/lib/fs';
 export interface Completion {
 	/** Where the word being completed starts in the text before the cursor. */
 	start: number;
-	/** Possible replacements for that word, sorted. */
+	/** Possible replacements for that word. */
 	candidates: string[];
 }
 
@@ -42,6 +42,7 @@ const PLACEHOLDER_VALUES: Record<string, ValueProvider> = {
 	command: () => commandNames(),
 	category: () => skillCategoryTokens(),
 	name: () => scriptNames(),
+	n: () => [], // A page number, not the letter.
 	tag: () => blogTagCounts().map(({ tag }) => tag),
 	path: (_command, word) => pathCandidates(word, true),
 	file: (_command, word) => pathCandidates(word, false),
@@ -104,8 +105,11 @@ function pathCandidates(word: string, directoriesOnly: boolean): string[] {
 		.map((node) => `${dirPart}${node.name}${node.kind === 'dir' ? '/' : ''}`);
 }
 
-/** Complete the last word of `beforeCursor` (the input up to the cursor). */
-export function completeLine(beforeCursor: string): Completion {
+/**
+ * Options for the last word of `beforeCursor` (the input up to the cursor), in the order of the
+ * catalog and the help pages.
+ */
+export function matchingOptions(beforeCursor: string): Completion {
 	const word = /\S*$/.exec(beforeCursor)?.[0] ?? '';
 	const start = beforeCursor.length - word.length;
 	const [commandWord, ...args] = beforeCursor.slice(0, start).trim().split(/\s+/).filter(Boolean);
@@ -117,11 +121,17 @@ export function completeLine(beforeCursor: string): Completion {
 
 	const options = entry ? argumentCandidates(entry.name, args, word) : completableCommandWords();
 	const prefix = word.toLowerCase();
-	const candidates = [...new Set(options)]
-		.filter((option) => option.toLowerCase().startsWith(prefix))
-		.sort((a, b) => a.localeCompare(b));
+	const candidates = [...new Set(options)].filter((option) =>
+		option.toLowerCase().startsWith(prefix),
+	);
 
 	return { start, candidates };
+}
+
+/** Tab completion of the last word of `beforeCursor`, candidates sorted. */
+export function completeLine(beforeCursor: string): Completion {
+	const { start, candidates } = matchingOptions(beforeCursor);
+	return { start, candidates: candidates.sort((a, b) => a.localeCompare(b)) };
 }
 
 /** Longest prefix shared by all candidates (case-sensitive). */

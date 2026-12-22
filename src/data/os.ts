@@ -61,7 +61,10 @@ export function getWelcomeText(): string[] {
 			color.white,
 		),
 		...wrapStyled('Use the commands below, or help <command> for usage.', color.white),
-		...wrapStyled('Tab completes, the up and down arrows walk through your history.', muted),
+		...wrapStyled(
+			'While typing, → accepts the suggestion and ↑ / ↓ show other options. ↑ on an empty line is your history.',
+			muted,
+		),
 		'',
 		color.brightCyan('Commands:'),
 		...commandSummaryLines(),

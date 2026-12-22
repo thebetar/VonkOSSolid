@@ -29,6 +29,7 @@ import {
 import { TERMINAL_FONT_FAMILY, waitForTerminalFont } from '@/lib/font';
 import { setCwd } from '@/lib/fs';
 import { type CommandHistory, replHistory, shellHistory } from '@/lib/history';
+import { type BrowsableLines, LineBrowser } from '@/lib/line-browser';
 import {
 	createLineInput,
 	handleLineInputKey,
@@ -37,8 +38,10 @@ import {
 	replaceLine,
 	resetLineInput,
 	restoreLine,
+	showSuggestion,
 } from '@/lib/line-input';
 import { pathToCommand } from '@/lib/routes';
+import { suggestCommands, suggestFromHistory } from '@/lib/suggestions';
 import {
 	buildInlineImageSequence,
 	imageDisplaySize,
@@ -91,6 +94,7 @@ export class TerminalSession {
 	private readonly fitAddon = new FitAddon();
 	private readonly screen: HTMLElement;
 	private readonly lineInput = createLineInput();
+	private readonly lineBrowser = new LineBrowser();
 	private readonly onData: IDisposable;
 	private readonly detachTouchScroll: () => void;
 	private readonly unsubscribeTheme: () => void;
@@ -432,6 +436,7 @@ export class TerminalSession {
 		}
 
 		exitScriptsRepl();
+		this.lineBrowser.reset();
 		replaceLine(this.term, this.lineInput, command);
 		this.term.write('\r\n');
 		resetLineInput(this.lineInput);
@@ -642,12 +647,20 @@ export class TerminalSession {
 			return;
 		}
 
+		const lineBefore = this.lineInput.buffer;
 		const key = handleLineInputKey(this.term, data, this.lineInput);
 		if (key !== 'complete') {
 			this.tabPending = false;
 		}
 
 		this.handleKey(key);
+
+		// Editing a line that was browsed to starts over from the edited line.
+		const isBrowseKey = key === 'history-previous' || key === 'history-next';
+		if (!isBrowseKey && this.lineInput.buffer !== lineBefore) {
+			this.lineBrowser.reset();
+		}
+		this.suggest();
 	}
 
 	private handleKey(key: LineInputKey): void {
@@ -673,6 +686,7 @@ export class TerminalSession {
 	/** Enter: answer a pending prompt, or run the line as a command. */
 	private submitLine(): void {
 		const line = this.lineInput.buffer;
+		this.lineBrowser.reset();
 		resetLineInput(this.lineInput);
 
 		if (this.resolveLineWaiter(line)) {
@@ -685,7 +699,7 @@ export class TerminalSession {
 
 	/** Ctrl+C: dismiss a pending prompt, leave the REPL, or start a fresh prompt line. */
 	private cancelLine(): void {
-		this.activeHistory().resetNavigation();
+		this.lineBrowser.reset();
 
 		if (this.resolveLineWaiter('')) {
 			return;
@@ -705,15 +719,44 @@ export class TerminalSession {
 		return isScriptsReplActive() ? replHistory : shellHistory;
 	}
 
-	/** ↑ / ↓: show the previous or next line from the history. */
+	/** Lines that could finish `input`, most likely first. */
+	private suggestions(input: string): string[] {
+		const history = this.activeHistory().list();
+		return isScriptsReplActive()
+			? suggestFromHistory(input, history)
+			: suggestCommands(input, history);
+	}
+
+	/** Show the most likely line greyed out behind the input. */
+	private suggest(): void {
+		if (this.busy || this.lineWaiter) {
+			return;
+		}
+
+		const [suggestion] = this.suggestions(this.lineInput.buffer);
+		if (suggestion) {
+			showSuggestion(this.term, this.lineInput, suggestion);
+		}
+	}
+
+	/** What ↑ walks through: suggestions for the typed text, or else the whole history. */
+	private browsableLines(): BrowsableLines {
+		const suggestions = this.suggestions(this.lineInput.buffer);
+		return suggestions.length > 0
+			? { lines: suggestions, wrap: true }
+			: { lines: [...this.activeHistory().list()].reverse(), wrap: false };
+	}
+
+	/** ↑ / ↓: cycle through the suggestions, or through the history at an empty prompt. */
 	private browseHistory(key: 'history-previous' | 'history-next'): void {
 		if (this.lineWaiter) {
 			return;
 		}
 
-		const history = this.activeHistory();
 		const line =
-			key === 'history-previous' ? history.previous(this.lineInput.buffer) : history.next();
+			key === 'history-previous'
+				? this.lineBrowser.previous(this.lineInput.buffer, () => this.browsableLines())
+				: this.lineBrowser.next();
 
 		if (line !== null) {
 			replaceLine(this.term, this.lineInput, line);
@@ -778,5 +821,6 @@ export class TerminalSession {
 			this.writePrompt(this.promptText());
 			restoreLine(this.term, this.lineInput, buffer, cursor);
 		});
+		this.suggest();
 	}
 }

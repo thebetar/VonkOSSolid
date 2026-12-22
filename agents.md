@@ -18,7 +18,8 @@ Lars Vonk's portfolio rendered as an interactive terminal. See `README.md` for s
   one file per command, shared `helpers.ts`, `subcommands.ts`, `collection.ts`.
 - `src/lib/routes.ts` — `pathToCommand` / `commandToPath`. Every shareable page maps both ways.
 - `src/lib/` — helpers: `ansi.ts` (styles, hyperlinks, columns, wrapping), `command-link.ts`
-  (clickable commands), `completion.ts` (Tab), `history.ts`, `fs.ts` (file tree for ls/cd/cat),
+  (clickable commands), `completion.ts` (Tab), `suggestions.ts` (greyed-out
+  suggestions), `line-browser.ts` (↑ / ↓), `history.ts`, `fs.ts` (file tree for ls/cd/cat),
   `theme.ts` (themes, CRT), `font.ts`, `boot.ts`, `line-input.ts` (wrap-aware line editing),
   `storage.ts` (Web Storage that never throws), `browser.ts`, `markdown.ts`, `paginate.ts`,
   `terminal-image.ts`, `terminal-size.ts`, `consent.ts`, `blog-stats.ts`, `viewport.ts`.
@@ -46,6 +47,7 @@ Lars Vonk's portfolio rendered as an interactive terminal. See `README.md` for s
    `<a|b>` with several words lists literal choices, and placeholders `<id>`, `<slug>`,
    `<command>`, `<category>`, `<name>`, `<tag>`, `<path>` and `<file>` are filled from the data.
    Other placeholders (`<email>`, `<term>`) are free text; rows containing `…` are skipped.
+   Suggestions use the same options in catalog / usage row order, so put the likeliest first.
 
 ## Output conventions
 
