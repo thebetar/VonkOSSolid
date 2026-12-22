@@ -70,7 +70,11 @@ function tokenValues(command: CommandName, token: string, word: string): string[
 
 function tokenAccepts(token: string, arg: string): boolean {
 	const { values, isPlaceholder } = alternatives(token);
-	return isPlaceholder || values.some((value) => value.toLowerCase() === arg.toLowerCase());
+	// `<term>` and `<id|latest>` stand for any text; `<short|long>` only for those words.
+	const isFreeText =
+		isPlaceholder &&
+		(values.length === 1 || values.some((value) => Object.hasOwn(PLACEHOLDER_VALUES, value)));
+	return isFreeText || values.some((value) => value.toLowerCase() === arg.toLowerCase());
 }
 
 /** Usage rows of a command as token lists; optional parts (`[…]`) count as present. */

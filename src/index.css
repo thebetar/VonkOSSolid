@@ -19,6 +19,7 @@
 /* Set from src/lib/theme.ts when the theme changes. */
 :root {
 	--terminal-bg: #0b0f14;
+	--terminal-fg: #d6e3f0;
 	--crt-glow: transparent;
 }
 
@@ -98,6 +99,12 @@ body,
 	.terminal-screen .xterm-scrollable-element > .scrollbar.vertical {
 		width: 18px !important;
 	}
+}
+
+/* The word a phone keyboard is still composing: look like text that is already typed. */
+.terminal-screen .xterm .composition-view {
+	background: var(--terminal-bg);
+	color: var(--terminal-fg);
 }
 
 /* xterm draws a dashed underline under every OSC 8 link; keep it as a faint hint. */

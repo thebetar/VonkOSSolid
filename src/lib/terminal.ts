@@ -31,8 +31,11 @@ import { setCwd } from '@/lib/fs';
 import { type CommandHistory, replHistory, shellHistory } from '@/lib/history';
 import { type BrowsableLines, LineBrowser } from '@/lib/line-browser';
 import {
+	ARROW_RIGHT,
 	createLineInput,
 	handleLineInputKey,
+	hideSuggestion,
+	isOnSuggestion,
 	type LineInputKey,
 	moveCursorTo,
 	replaceLine,
@@ -107,6 +110,10 @@ export class TerminalSession {
 	private lastPrintCommand: string | null = null;
 	private lastCols = 0;
 	private resizeTimer = 0;
+	/** Text a phone keyboard is still composing; xterm sends it once the word is finished. */
+	private composing = '';
+	/** The current tap or click started on the suggestion. */
+	private pressedSuggestion = false;
 	/** The last key was a Tab that could not complete any further; another Tab lists the options. */
 	private tabPending = false;
 	/** Set while the boot screen plays; any key or tap aborts it. */
@@ -153,6 +160,10 @@ export class TerminalSession {
 		this.detachTouchScroll = attachTouchScroll(this.term, this.screen);
 		this.screen.addEventListener('mousedown', this.onScreenClick);
 		this.screen.addEventListener('pointerdown', this.skipBoot);
+		this.screen.addEventListener('pointerdown', this.onPointerDown);
+		this.screen.addEventListener('click', this.onClick);
+		this.screen.addEventListener('compositionupdate', this.onComposition);
+		this.screen.addEventListener('compositionend', this.onCompositionEnd);
 		window.addEventListener('resize', this.onResize);
 		window.visualViewport?.addEventListener('resize', this.onResize);
 
@@ -199,6 +210,10 @@ export class TerminalSession {
 		window.clearTimeout(this.resizeTimer);
 		this.screen.removeEventListener('mousedown', this.onScreenClick);
 		this.screen.removeEventListener('pointerdown', this.skipBoot);
+		this.screen.removeEventListener('pointerdown', this.onPointerDown);
+		this.screen.removeEventListener('click', this.onClick);
+		this.screen.removeEventListener('compositionupdate', this.onComposition);
+		this.screen.removeEventListener('compositionend', this.onCompositionEnd);
 		window.removeEventListener('resize', this.onResize);
 		window.visualViewport?.removeEventListener('resize', this.onResize);
 		this.term.dispose();
@@ -210,6 +225,39 @@ export class TerminalSession {
 
 	private readonly skipBoot = (): void => {
 		this.bootSkip?.abort();
+	};
+
+	/** Checked on press: finishing a composed word moves the suggestion before the click fires. */
+	private readonly onPointerDown = ({ clientX, clientY }: PointerEvent): void => {
+		const grid = this.screen.querySelector('.xterm-screen')?.getBoundingClientRect();
+		if (!grid) {
+			return;
+		}
+
+		const { cols, rows, buffer } = this.term;
+		const { baseY, cursorY, viewportY } = buffer.active;
+		const col = Math.floor(((clientX - grid.left) / grid.width) * cols);
+		const row = Math.floor(((clientY - grid.top) / grid.height) * rows);
+		const rowsBelowCursor = row - (baseY + cursorY - viewportY);
+		this.pressedSuggestion = isOnSuggestion(this.term, this.lineInput, col, rowsBelowCursor);
+	};
+
+	private readonly onClick = (): void => {
+		if (this.pressedSuggestion && !this.term.hasSelection()) {
+			this.tapSuggestion();
+		}
+		this.pressedSuggestion = false;
+	};
+
+	/** Phone keyboards hold back a word until it is finished; suggest while it is being typed. */
+	private readonly onComposition = ({ data }: CompositionEvent): void => {
+		this.composing = data;
+		hideSuggestion(this.term, this.lineInput);
+		this.suggest();
+	};
+
+	private readonly onCompositionEnd = (): void => {
+		this.composing = '';
 	};
 
 	private readonly onResize = (): void => {
@@ -733,10 +781,35 @@ export class TerminalSession {
 			return;
 		}
 
-		const [suggestion] = this.suggestions(this.lineInput.buffer);
+		// xterm shows the text being composed on top of the first part of the suggestion.
+		const typed = this.lineInput.buffer + this.composing;
+		const [suggestion] = this.suggestions(typed);
 		if (suggestion) {
 			showSuggestion(this.term, this.lineInput, suggestion);
 		}
+	}
+
+	/** Accept the suggestion by touch, as phone keyboards have no arrow keys. */
+	private tapSuggestion(): void {
+		const accept = () => {
+			if (this.lineInput.suggestion) {
+				this.handleInput(ARROW_RIGHT);
+			}
+			// Start afresh, or the keyboard goes on composing the word that was just replaced.
+			if (this.term.textarea) {
+				this.term.textarea.value = '';
+			}
+		};
+
+		if (!this.composing) {
+			accept();
+			return;
+		}
+
+		// Losing focus finishes the word; xterm then sends it in a timeout queued before ours.
+		this.term.blur();
+		this.term.focus();
+		window.setTimeout(accept);
 	}
 
 	/** What ↑ walks through: suggestions for the typed text, or else the whole history. */

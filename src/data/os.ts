@@ -2,6 +2,7 @@ import { color, heading, muted, wrapStyled } from '@/lib/ansi';
 import { commandLink } from '@/lib/command-link';
 import { commandSummaryLines, shellCommandNames, shellSummaryLines } from '@/lib/commands/help';
 import { displayPath, getCwd } from '@/lib/fs';
+import { isMobileViewport } from '@/lib/viewport';
 
 export const os = {
 	osName: 'VonkOS',
@@ -62,7 +63,9 @@ export function getWelcomeText(): string[] {
 		),
 		...wrapStyled('Use the commands below, or help <command> for usage.', color.white),
 		...wrapStyled(
-			'While typing, → accepts the suggestion and ↑ / ↓ show other options. ↑ on an empty line is your history.',
+			isMobileViewport()
+				? 'While typing, tap the grey suggestion to accept it.'
+				: 'While typing, → accepts the suggestion and ↑ / ↓ show other options. ↑ on an empty line is your history.',
 			muted,
 		),
 		'',
