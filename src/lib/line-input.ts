@@ -1,10 +1,13 @@
 import type { Terminal } from '@xterm/xterm';
+import { muted } from '@/lib/ansi';
 
 export interface LineInputState {
 	buffer: string;
 	cursor: number;
 	/** Columns taken by the prompt in front of the input, to place the cursor on wrapped lines. */
 	promptWidth: number;
+	/** Whole line suggested behind the input (greyed out), or empty when none is shown. */
+	suggestion: string;
 }
 
 /** What a key means to the caller; plain editing keys are handled here and report `handled`. */
@@ -39,6 +42,17 @@ const CALLER_KEYS = new Map<string, LineInputKey>([
 	['\x0c', 'clear-screen'], // Ctrl+L
 ]);
 
+/** Keys that take over the suggestion while one is shown (else they just move the cursor). */
+const ACCEPT_SUGGESTION_KEYS = new Set([
+	'\x1b[C', // Arrow right
+	'\x1bOC',
+	'\x1b[F', // End
+	'\x1bOF',
+	'\x1b[4~',
+	'\x1b[8~',
+	'\x05', // Ctrl+E
+]);
+
 /** Line-editing keys, keyed by the data xterm sends (covers common terminal variants). */
 const EDIT_KEYS = new Map<string, EditAction>([
 	['\u007f', deleteBeforeCursor], // Backspace
@@ -59,24 +73,34 @@ const EDIT_KEYS = new Map<string, EditAction>([
 ]);
 
 export function createLineInput(): LineInputState {
-	return { buffer: '', cursor: 0, promptWidth: 0 };
+	return { buffer: '', cursor: 0, promptWidth: 0, suggestion: '' };
 }
 
 export function resetLineInput(state: LineInputState): void {
 	state.buffer = '';
 	state.cursor = 0;
+	state.suggestion = '';
 }
 
 /**
  * Apply one key sequence from xterm to the line being edited, echoing the change.
  * Returns what the caller should do: `submit` on Enter, `cancel` on Ctrl+C, history, completion
- * and clear-screen keys, `ignored` for other control keys and `handled` otherwise.
+ * and clear-screen keys, `ignored` for other control keys and `handled` otherwise. A suggestion
+ * that is shown is erased first; the caller shows a new one for the changed line.
  */
 export function handleLineInputKey(
 	term: Terminal,
 	data: string,
 	state: LineInputState,
 ): LineInputKey {
+	const { suggestion } = state;
+	hideSuggestion(term, state);
+
+	if (suggestion && ACCEPT_SUGGESTION_KEYS.has(data)) {
+		replaceLine(term, state, suggestion);
+		return 'handled';
+	}
+
 	if (data === ENTER) {
 		moveCursorTo(term, state, state.buffer.length);
 		term.write('\r\n');
@@ -149,6 +173,30 @@ export function restoreLine(
 	replaceLine(term, state, buffer, cursor);
 }
 
+/**
+ * Show the rest of `suggestion` greyed out behind the input, leaving the cursor where it is.
+ * Only possible with the cursor at the end of the input.
+ */
+export function showSuggestion(term: Terminal, state: LineInputState, suggestion: string): void {
+	const { buffer, cursor } = state;
+	if (cursor !== buffer.length || suggestion.length <= buffer.length) {
+		return;
+	}
+
+	const edge = settleAtEdge(term, state, suggestion.length);
+	term.write(`${muted(suggestion.slice(cursor))}${edge}`);
+	state.cursor = suggestion.length;
+	moveCursorTo(term, state, cursor);
+	state.suggestion = suggestion;
+}
+
+function hideSuggestion(term: Terminal, state: LineInputState): void {
+	if (state.suggestion) {
+		term.write(ERASE_BELOW);
+		state.suggestion = '';
+	}
+}
+
 /** Row (relative to the prompt) and column of input position `index`. */
 function cellOf(state: LineInputState, cols: number, index: number): { row: number; col: number } {
 	const offset = state.promptWidth + index;
@@ -171,16 +219,23 @@ export function moveCursorTo(term: Terminal, state: LineInputState, index: numbe
 }
 
 /**
+ * Text that ends exactly at the right edge leaves xterm's cursor waiting to wrap; writing a
+ * space and backspace settles it at the start of the next row, where the maths expects it.
+ */
+function settleAtEdge(term: Terminal, state: LineInputState, length: number): string {
+	return (state.promptWidth + length) % term.cols === 0 ? ' \b' : '';
+}
+
+/**
  * Rewrite the input from `start` onwards as `buffer`, erasing what was there. Leaves the cursor
  * at the end of the new input.
  */
 function rewriteFrom(term: Terminal, state: LineInputState, start: number, buffer: string): void {
 	moveCursorTo(term, state, start);
 
-	// Text that ends exactly at the right edge leaves xterm's cursor waiting to wrap; writing a
-	// space and backspace settles it at the start of the next row, where the maths expects it.
-	const endsAtEdge = buffer.length > start && (state.promptWidth + buffer.length) % term.cols === 0;
-	term.write(`${buffer.slice(start)}${endsAtEdge ? ' \b' : ''}${ERASE_BELOW}`);
+	const edge = buffer.length > start ? settleAtEdge(term, state, buffer.length) : '';
+	term.write(`${buffer.slice(start)}${edge}${ERASE_BELOW}`);
+	state.suggestion = '';
 
 	state.buffer = buffer;
 	state.cursor = buffer.length;

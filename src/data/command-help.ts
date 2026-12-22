@@ -229,7 +229,7 @@ const COMMAND_HELP_DOCS: CommandHelpDocs[] = [
 		name: 'history',
 		summary: 'Commands you typed',
 		about:
-			'List the commands you typed, saved in this browser. At the prompt, the up and down arrows walk through them; click one to run it again.',
+			'List the commands you typed, saved in this browser. At an empty prompt, the up and down arrows walk through them (after typing something, they show suggestions); click one to run it again.',
 		usage: [
 			{ args: '', description: 'List earlier commands' },
 			{ args: 'clear', description: 'Forget them' },

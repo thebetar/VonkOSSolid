@@ -16,7 +16,9 @@ Vite. A small PHP backend (`public/scripts/`) stores blog view counts and newsle
   (search the blog), `history` (`history clear`), `clear` / Ctrl+L, `whoami`, `neofetch`,
   `gui` / `startx` (opens the regular website) and `reboot`.
 - **Keys**: Tab completes commands, subcommands, ids, tags and paths (press it twice to list the
-  options); ↑ / ↓ walk through the history, which is kept in localStorage (last 100 entries).
+  options). While typing, the most likely line is shown greyed out: → or End accepts it, ↑ / ↓ cycle
+  through all options (`blog` → `blog list`, `blog get`, …). At an empty prompt ↑ / ↓ walk through
+  the history, which is kept in localStorage (last 100 entries).
 - **Blog**: `blog tags`, `blog list --tag <tag> [page <n>]` and `blog search <term>`.
 - **Look**: `theme <green|amber|white|modern>` and `crt on|off`, both saved in localStorage.
   A short boot screen plays on the first visit of a browser session (any key or tap skips it).
@@ -52,6 +54,8 @@ src/
     ansi.ts                   colours, hyperlinks, columns and word wrapping
     command-link.ts           clickable commands in output
     completion.ts             Tab completion (built from the catalog and help usage)
+    suggestions.ts            greyed-out suggestions while typing
+    line-browser.ts           stepping through suggestions or history with ↑ / ↓
     history.ts                command history
     fs.ts                     the file tree for ls / cd / cat
     theme.ts, font.ts         themes, CRT setting and the terminal font
